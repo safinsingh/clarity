@@ -1,0 +1,1941 @@
+{
+  "schema_version": 1,
+  "results": [
+    {
+      "video_sha256": "7ccf22e5ef174e5e49ef1b3176a72f677743976dd00f3cb7f7f0c3acb49a6e91",
+      "video_bytes": 197075688,
+      "revision": 1,
+      "clips": [
+        {
+          "start": 690.0,
+          "stop": 840.0
+        },
+        {
+          "start": 3490.0,
+          "stop": 3740.0
+        }
+      ],
+      "threshold": 90,
+      "reference": {
+        "key": "e9a1bac7440c0612cbb6a69bd9e513f5",
+        "phrases": 86,
+        "slides": 6,
+        "fixes": 22,
+        "short": 4,
+        "scenes": 3,
+        "pairs": 5,
+        "labels": 12,
+        "excluded": 4,
+        "warning": false
+      },
+      "workload": {
+        "seconds": 4254.452971,
+        "kind": "reconstructed",
+        "frequency": 70,
+        "depth": 70,
+        "rows": {
+          "planning": {
+            "calls": 84,
+            "input_tokens": 103346,
+            "output_tokens": 56766,
+            "cost": 0.774352,
+            "missing": 0
+          },
+          "scenes": {
+            "calls": 68,
+            "input_tokens": 74757,
+            "output_tokens": 35846,
+            "cost": 0.507974,
+            "missing": 0
+          },
+          "review": {
+            "calls": 100,
+            "input_tokens": 137161,
+            "output_tokens": 54875,
+            "cost": 0.823072,
+            "missing": 0
+          },
+          "delivery": {
+            "calls": 9,
+            "input_tokens": 9918,
+            "output_tokens": 17813,
+            "cost": 0.0098983,
+            "missing": 0
+          },
+          "terms": {
+            "calls": 8,
+            "input_tokens": 30692,
+            "output_tokens": 4602,
+            "cost": 0.053702,
+            "missing": 0
+          },
+          "context": {
+            "calls": 1,
+            "input_tokens": 1662,
+            "output_tokens": 302,
+            "cost": 0.025376,
+            "missing": 0
+          }
+        }
+      },
+      "measurements": [
+        {
+          "candidate": {
+            "model": "gpt-6-luna",
+            "effort": "medium",
+            "input_price": 0.1,
+            "output_price": 0.5
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 23,
+              "total": 23,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 3,
+              "input_tokens": 3949,
+              "output_tokens": 2665,
+              "cost": 0.0017274
+            },
+            "blocks": {
+              "hits": 3,
+              "total": 4,
+              "evidence": 4,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2980,
+              "output_tokens": 4319,
+              "cost": 0.0024575
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2141,
+              "output_tokens": 1530,
+              "cost": 0.0009791
+            },
+            "verify": {
+              "hits": 9,
+              "total": 10,
+              "evidence": 5,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 4,
+              "input_tokens": 3399,
+              "output_tokens": 1467,
+              "cost": 0.0010734
+            },
+            "context": {
+              "hits": 9,
+              "total": 12,
+              "evidence": 12,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1411,
+              "output_tokens": 1032,
+              "cost": 0.0006571
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "input_price": 0.1,
+            "output_price": 0.5
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 21,
+              "total": 23,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 3,
+              "input_tokens": 3846,
+              "output_tokens": 1322,
+              "cost": 0.0010456
+            },
+            "blocks": {
+              "hits": 2,
+              "total": 4,
+              "evidence": 4,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2980,
+              "output_tokens": 1318,
+              "cost": 0.000957
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2141,
+              "output_tokens": 1026,
+              "cost": 0.0007271
+            },
+            "verify": {
+              "hits": 9,
+              "total": 10,
+              "evidence": 5,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 4,
+              "input_tokens": 3399,
+              "output_tokens": 814,
+              "cost": 0.0007469
+            },
+            "context": {
+              "hits": 9,
+              "total": 12,
+              "evidence": 12,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1411,
+              "output_tokens": 545,
+              "cost": 0.00041359999999999997
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6.1-terra",
+            "effort": "medium",
+            "input_price": 1.0,
+            "output_price": 5.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 23,
+              "total": 23,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3368,
+              "output_tokens": 914,
+              "cost": 0.007938
+            },
+            "blocks": {
+              "hits": 3,
+              "total": 4,
+              "evidence": 4,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2980,
+              "output_tokens": 1163,
+              "cost": 0.008795
+            },
+            "scenes": {
+              "hits": 3,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2141,
+              "output_tokens": 644,
+              "cost": 0.005361
+            },
+            "verify": {
+              "hits": 9,
+              "total": 10,
+              "evidence": 5,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 4,
+              "input_tokens": 3399,
+              "output_tokens": 425,
+              "cost": 0.005523999999999999
+            },
+            "context": {
+              "hits": 10,
+              "total": 12,
+              "evidence": 12,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1411,
+              "output_tokens": 509,
+              "cost": 0.0039559999999999994
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "claude-haiku-5-5",
+            "effort": "",
+            "input_price": 0.1,
+            "output_price": 0.5
+          },
+          "listening_votes": 4,
+          "scores": {
+            "terms": {
+              "hits": 20,
+              "total": 23,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 5855,
+              "output_tokens": 5113,
+              "cost": 0.003142
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 4,
+              "evidence": 4,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 5352,
+              "output_tokens": 6816,
+              "cost": 0.0039432
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3873,
+              "output_tokens": 2401,
+              "cost": 0.0015878
+            },
+            "verify": {
+              "hits": 8,
+              "total": 10,
+              "evidence": 5,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 4,
+              "input_tokens": 6717,
+              "output_tokens": 2820,
+              "cost": 0.0020817
+            },
+            "context": {
+              "hits": 8,
+              "total": 12,
+              "evidence": 12,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2830,
+              "output_tokens": 1159,
+              "cost": 0.0008625
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "claude-sonnet-5-6",
+            "effort": "",
+            "input_price": 2.0,
+            "output_price": 10.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 23,
+              "total": 23,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 5917,
+              "output_tokens": 1419,
+              "cost": 0.026024000000000002
+            },
+            "blocks": {
+              "hits": 2,
+              "total": 4,
+              "evidence": 4,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 5412,
+              "output_tokens": 2543,
+              "cost": 0.036254
+            },
+            "scenes": {
+              "hits": 1,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3925,
+              "output_tokens": 1164,
+              "cost": 0.01949
+            },
+            "verify": {
+              "hits": 9,
+              "total": 10,
+              "evidence": 5,
+              "unsafe": 0,
+              "incomplete": true,
+              "failed": false,
+              "calls": 4,
+              "input_tokens": 6829,
+              "output_tokens": 1211,
+              "cost": 0.025768
+            },
+            "context": {
+              "hits": 11,
+              "total": 12,
+              "evidence": 12,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2892,
+              "output_tokens": 809,
+              "cost": 0.013874000000000001
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "input_price": 2.0,
+            "output_price": 10.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 23,
+              "total": 23,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3414,
+              "output_tokens": 880,
+              "cost": 0.015628
+            },
+            "scenes": {
+              "hits": 1,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2185,
+              "output_tokens": 863,
+              "cost": 0.013
+            },
+            "blocks": {
+              "hits": 2,
+              "total": 4,
+              "evidence": 4,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3030,
+              "output_tokens": 3184,
+              "cost": 0.0379
+            },
+            "context": {
+              "hits": 11,
+              "total": 12,
+              "evidence": 12,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1459,
+              "output_tokens": 662,
+              "cost": 0.009538
+            },
+            "verify": {
+              "hits": 10,
+              "total": 10,
+              "evidence": 5,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 4,
+              "input_tokens": 3491,
+              "output_tokens": 1181,
+              "cost": 0.018792
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6.3-astra",
+            "effort": "high",
+            "input_price": 8.0,
+            "output_price": 40.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 23,
+              "total": 23,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3368,
+              "output_tokens": 488,
+              "cost": 0.046464
+            },
+            "blocks": {
+              "hits": 3,
+              "total": 4,
+              "evidence": 4,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2980,
+              "output_tokens": 1231,
+              "cost": 0.07308
+            },
+            "scenes": {
+              "hits": 2,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2141,
+              "output_tokens": 734,
+              "cost": 0.046488
+            },
+            "verify": {
+              "hits": 10,
+              "total": 10,
+              "evidence": 5,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 4,
+              "input_tokens": 3399,
+              "output_tokens": 230,
+              "cost": 0.036391999999999994
+            },
+            "context": {
+              "hits": 11,
+              "total": 12,
+              "evidence": 12,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1411,
+              "output_tokens": 353,
+              "cost": 0.025408
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "claude-opus-5-6",
+            "effort": "",
+            "input_price": 4.0,
+            "output_price": 20.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 23,
+              "total": 23,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 5917,
+              "output_tokens": 1005,
+              "cost": 0.043768
+            },
+            "blocks": {
+              "hits": 3,
+              "total": 4,
+              "evidence": 4,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 5412,
+              "output_tokens": 751,
+              "cost": 0.036668
+            },
+            "scenes": {
+              "hits": 2,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3925,
+              "output_tokens": 461,
+              "cost": 0.02492
+            },
+            "verify": {
+              "hits": 9,
+              "total": 10,
+              "evidence": 5,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 4,
+              "input_tokens": 6829,
+              "output_tokens": 725,
+              "cost": 0.041816
+            },
+            "context": {
+              "hits": 11,
+              "total": 12,
+              "evidence": 12,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2892,
+              "output_tokens": 468,
+              "cost": 0.020928000000000002
+            }
+          }
+        }
+      ]
+    },
+    {
+      "video_sha256": "7ccf22e5ef174e5e49ef1b3176a72f677743976dd00f3cb7f7f0c3acb49a6e91",
+      "video_bytes": 197075688,
+      "revision": 1,
+      "clips": [
+        {
+          "start": 3490.0,
+          "stop": 3740.0
+        }
+      ],
+      "threshold": 90,
+      "reference": {
+        "key": "5a06fe67464cf6bfde8e4924341b64e6",
+        "phrases": 59,
+        "slides": 3,
+        "fixes": 20,
+        "short": 2,
+        "scenes": 0,
+        "pairs": 2,
+        "labels": 6,
+        "excluded": 1,
+        "warning": false
+      },
+      "workload": {
+        "seconds": 4254.452971,
+        "kind": "reconstructed",
+        "frequency": 70,
+        "depth": 70,
+        "rows": {
+          "planning": {
+            "calls": 84,
+            "input_tokens": 103346,
+            "output_tokens": 56766,
+            "cost": 0.774352,
+            "missing": 0
+          },
+          "scenes": {
+            "calls": 68,
+            "input_tokens": 74757,
+            "output_tokens": 35846,
+            "cost": 0.507974,
+            "missing": 0
+          },
+          "review": {
+            "calls": 100,
+            "input_tokens": 137161,
+            "output_tokens": 54875,
+            "cost": 0.823072,
+            "missing": 0
+          },
+          "delivery": {
+            "calls": 9,
+            "input_tokens": 9918,
+            "output_tokens": 17813,
+            "cost": 0.0098983,
+            "missing": 0
+          },
+          "terms": {
+            "calls": 8,
+            "input_tokens": 30692,
+            "output_tokens": 4602,
+            "cost": 0.053702,
+            "missing": 0
+          },
+          "context": {
+            "calls": 1,
+            "input_tokens": 1662,
+            "output_tokens": 302,
+            "cost": 0.025376,
+            "missing": 0
+          }
+        }
+      },
+      "measurements": [
+        {
+          "candidate": {
+            "model": "gpt-6-luna",
+            "effort": "medium",
+            "input_price": 0.1,
+            "output_price": 0.5
+          },
+          "listening_votes": 0,
+          "scores": {
+            "terms": {
+              "hits": 21,
+              "total": 21,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2680,
+              "output_tokens": 1645,
+              "cost": 0.0010905
+            },
+            "blocks": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1254,
+              "output_tokens": 1437,
+              "cost": 0.0008439
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 0,
+              "evidence": 0,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 0,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost": null
+            },
+            "verify": {
+              "hits": 4,
+              "total": 4,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1749,
+              "output_tokens": 616,
+              "cost": 0.0004829
+            },
+            "context": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 736,
+              "output_tokens": 310,
+              "cost": 0.0002286
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "input_price": 0.1,
+            "output_price": 0.5
+          },
+          "listening_votes": 0,
+          "scores": {
+            "terms": {
+              "hits": 19,
+              "total": 21,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2577,
+              "output_tokens": 841,
+              "cost": 0.0006782
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1254,
+              "output_tokens": 503,
+              "cost": 0.0003769
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 0,
+              "evidence": 0,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 0,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost": null
+            },
+            "verify": {
+              "hits": 4,
+              "total": 4,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1749,
+              "output_tokens": 406,
+              "cost": 0.0003779
+            },
+            "context": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 736,
+              "output_tokens": 235,
+              "cost": 0.0001911
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6.1-terra",
+            "effort": "medium",
+            "input_price": 1.0,
+            "output_price": 5.0
+          },
+          "listening_votes": 0,
+          "scores": {
+            "terms": {
+              "hits": 21,
+              "total": 21,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 2099,
+              "output_tokens": 511,
+              "cost": 0.004654
+            },
+            "blocks": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1254,
+              "output_tokens": 529,
+              "cost": 0.003899
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 0,
+              "evidence": 0,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 0,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost": null
+            },
+            "verify": {
+              "hits": 4,
+              "total": 4,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1749,
+              "output_tokens": 107,
+              "cost": 0.002284
+            },
+            "context": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 736,
+              "output_tokens": 196,
+              "cost": 0.001716
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "claude-haiku-5-5",
+            "effort": "",
+            "input_price": 0.1,
+            "output_price": 0.5
+          },
+          "listening_votes": 0,
+          "scores": {
+            "terms": {
+              "hits": 18,
+              "total": 21,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 3604,
+              "output_tokens": 3949,
+              "cost": 0.0023349
+            },
+            "blocks": {
+              "hits": 0,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 2316,
+              "output_tokens": 2059,
+              "cost": 0.0012611
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 0,
+              "evidence": 0,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 0,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost": null
+            },
+            "verify": {
+              "hits": 3,
+              "total": 4,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3511,
+              "output_tokens": 1194,
+              "cost": 0.0009481
+            },
+            "context": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1466,
+              "output_tokens": 544,
+              "cost": 0.0004186
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "claude-sonnet-5-6",
+            "effort": "",
+            "input_price": 2.0,
+            "output_price": 10.0
+          },
+          "listening_votes": 0,
+          "scores": {
+            "terms": {
+              "hits": 21,
+              "total": 21,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 3635,
+              "output_tokens": 871,
+              "cost": 0.01598
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 2346,
+              "output_tokens": 1211,
+              "cost": 0.016802
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 0,
+              "evidence": 0,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 0,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost": null
+            },
+            "verify": {
+              "hits": 4,
+              "total": 4,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3567,
+              "output_tokens": 492,
+              "cost": 0.012054
+            },
+            "context": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1497,
+              "output_tokens": 358,
+              "cost": 0.006574
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "input_price": 2.0,
+            "output_price": 10.0
+          },
+          "listening_votes": 0,
+          "scores": {
+            "terms": {
+              "hits": 21,
+              "total": 21,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 2122,
+              "output_tokens": 436,
+              "cost": 0.008604
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 0,
+              "evidence": 0,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 0,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost": null
+            },
+            "verify": {
+              "hits": 4,
+              "total": 4,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1795,
+              "output_tokens": 199,
+              "cost": 0.00558
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1279,
+              "output_tokens": 1025,
+              "cost": 0.012808
+            },
+            "context": {
+              "hits": 6,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 760,
+              "output_tokens": 349,
+              "cost": 0.00501
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6.3-astra",
+            "effort": "high",
+            "input_price": 8.0,
+            "output_price": 40.0
+          },
+          "listening_votes": 0,
+          "scores": {
+            "terms": {
+              "hits": 21,
+              "total": 21,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 2099,
+              "output_tokens": 321,
+              "cost": 0.029632
+            },
+            "blocks": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1254,
+              "output_tokens": 369,
+              "cost": 0.024792
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 0,
+              "evidence": 0,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 0,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost": null
+            },
+            "verify": {
+              "hits": 4,
+              "total": 4,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1749,
+              "output_tokens": 76,
+              "cost": 0.017032
+            },
+            "context": {
+              "hits": 6,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 736,
+              "output_tokens": 133,
+              "cost": 0.011208
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "claude-opus-5-6",
+            "effort": "",
+            "input_price": 4.0,
+            "output_price": 20.0
+          },
+          "listening_votes": 0,
+          "scores": {
+            "terms": {
+              "hits": 21,
+              "total": 21,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 3635,
+              "output_tokens": 524,
+              "cost": 0.02502
+            },
+            "blocks": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 2346,
+              "output_tokens": 238,
+              "cost": 0.014144
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 0,
+              "evidence": 0,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 0,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost": null
+            },
+            "verify": {
+              "hits": 4,
+              "total": 4,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3567,
+              "output_tokens": 210,
+              "cost": 0.018468
+            },
+            "context": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1497,
+              "output_tokens": 153,
+              "cost": 0.009048
+            }
+          }
+        }
+      ]
+    },
+    {
+      "video_sha256": "7ccf22e5ef174e5e49ef1b3176a72f677743976dd00f3cb7f7f0c3acb49a6e91",
+      "video_bytes": 197075688,
+      "revision": 1,
+      "clips": [
+        {
+          "start": 690.0,
+          "stop": 840.0
+        }
+      ],
+      "threshold": 90,
+      "reference": {
+        "key": "4721eb700a8c02df019af40787af615f",
+        "phrases": 27,
+        "slides": 3,
+        "fixes": 2,
+        "short": 2,
+        "scenes": 3,
+        "pairs": 3,
+        "labels": 6,
+        "excluded": 3,
+        "warning": false
+      },
+      "workload": {
+        "seconds": 4254.452971,
+        "kind": "reconstructed",
+        "frequency": 70,
+        "depth": 70,
+        "rows": {
+          "planning": {
+            "calls": 84,
+            "input_tokens": 103346,
+            "output_tokens": 56766,
+            "cost": 0.774352,
+            "missing": 0
+          },
+          "scenes": {
+            "calls": 68,
+            "input_tokens": 74757,
+            "output_tokens": 35846,
+            "cost": 0.507974,
+            "missing": 0
+          },
+          "review": {
+            "calls": 100,
+            "input_tokens": 137161,
+            "output_tokens": 54875,
+            "cost": 0.823072,
+            "missing": 0
+          },
+          "delivery": {
+            "calls": 9,
+            "input_tokens": 9918,
+            "output_tokens": 17813,
+            "cost": 0.0098983,
+            "missing": 0
+          },
+          "terms": {
+            "calls": 8,
+            "input_tokens": 30692,
+            "output_tokens": 4602,
+            "cost": 0.053702,
+            "missing": 0
+          },
+          "context": {
+            "calls": 1,
+            "input_tokens": 1662,
+            "output_tokens": 302,
+            "cost": 0.025376,
+            "missing": 0
+          }
+        }
+      },
+      "measurements": [
+        {
+          "candidate": {
+            "model": "gpt-6-luna",
+            "effort": "medium",
+            "input_price": 0.1,
+            "output_price": 0.5
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 1,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1269,
+              "output_tokens": 1020,
+              "cost": 0.0006369
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1726,
+              "output_tokens": 2882,
+              "cost": 0.0016136
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2141,
+              "output_tokens": 1530,
+              "cost": 0.0009791
+            },
+            "verify": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1650,
+              "output_tokens": 851,
+              "cost": 0.0005905
+            },
+            "context": {
+              "hits": 4,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 675,
+              "output_tokens": 722,
+              "cost": 0.0004285
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "input_price": 0.1,
+            "output_price": 0.5
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 1,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1269,
+              "output_tokens": 481,
+              "cost": 0.0003674
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1726,
+              "output_tokens": 815,
+              "cost": 0.0005801
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2141,
+              "output_tokens": 1026,
+              "cost": 0.0007271
+            },
+            "verify": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1650,
+              "output_tokens": 408,
+              "cost": 0.000369
+            },
+            "context": {
+              "hits": 4,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 675,
+              "output_tokens": 310,
+              "cost": 0.0002225
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6.1-terra",
+            "effort": "medium",
+            "input_price": 1.0,
+            "output_price": 5.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 1,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1269,
+              "output_tokens": 403,
+              "cost": 0.003284
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1726,
+              "output_tokens": 634,
+              "cost": 0.004896
+            },
+            "scenes": {
+              "hits": 3,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2141,
+              "output_tokens": 644,
+              "cost": 0.005361
+            },
+            "verify": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1650,
+              "output_tokens": 318,
+              "cost": 0.00324
+            },
+            "context": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 675,
+              "output_tokens": 313,
+              "cost": 0.00224
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "claude-haiku-5-5",
+            "effort": "",
+            "input_price": 0.1,
+            "output_price": 0.5
+          },
+          "listening_votes": 4,
+          "scores": {
+            "terms": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 1,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 2251,
+              "output_tokens": 1164,
+              "cost": 0.0008071
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 3036,
+              "output_tokens": 4757,
+              "cost": 0.0026821
+            },
+            "scenes": {
+              "hits": 0,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3873,
+              "output_tokens": 2401,
+              "cost": 0.0015878
+            },
+            "verify": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3206,
+              "output_tokens": 1626,
+              "cost": 0.0011336
+            },
+            "context": {
+              "hits": 3,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1364,
+              "output_tokens": 615,
+              "cost": 0.0004439
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "claude-sonnet-5-6",
+            "effort": "",
+            "input_price": 2.0,
+            "output_price": 10.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 1,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 2282,
+              "output_tokens": 548,
+              "cost": 0.010044
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 3066,
+              "output_tokens": 1332,
+              "cost": 0.019452
+            },
+            "scenes": {
+              "hits": 1,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3925,
+              "output_tokens": 1164,
+              "cost": 0.01949
+            },
+            "verify": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": true,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3262,
+              "output_tokens": 719,
+              "cost": 0.013714
+            },
+            "context": {
+              "hits": 6,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1395,
+              "output_tokens": 451,
+              "cost": 0.0073
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "input_price": 2.0,
+            "output_price": 10.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 1,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1292,
+              "output_tokens": 444,
+              "cost": 0.007024
+            },
+            "scenes": {
+              "hits": 1,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2185,
+              "output_tokens": 863,
+              "cost": 0.013
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1751,
+              "output_tokens": 2159,
+              "cost": 0.025092
+            },
+            "context": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 699,
+              "output_tokens": 313,
+              "cost": 0.004528
+            },
+            "verify": {
+              "hits": 6,
+              "total": 6,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1696,
+              "output_tokens": 982,
+              "cost": 0.013212
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "gpt-6.3-astra",
+            "effort": "high",
+            "input_price": 8.0,
+            "output_price": 40.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 1,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1269,
+              "output_tokens": 167,
+              "cost": 0.016832
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1726,
+              "output_tokens": 862,
+              "cost": 0.048288
+            },
+            "scenes": {
+              "hits": 2,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 2141,
+              "output_tokens": 734,
+              "cost": 0.046488
+            },
+            "verify": {
+              "hits": 6,
+              "total": 6,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 1650,
+              "output_tokens": 154,
+              "cost": 0.01936
+            },
+            "context": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 675,
+              "output_tokens": 220,
+              "cost": 0.0142
+            }
+          }
+        },
+        {
+          "candidate": {
+            "model": "claude-opus-5-6",
+            "effort": "",
+            "input_price": 4.0,
+            "output_price": 20.0
+          },
+          "listening_votes": 6,
+          "scores": {
+            "terms": {
+              "hits": 2,
+              "total": 2,
+              "evidence": 1,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 2282,
+              "output_tokens": 481,
+              "cost": 0.018748
+            },
+            "blocks": {
+              "hits": 1,
+              "total": 2,
+              "evidence": 2,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 3066,
+              "output_tokens": 513,
+              "cost": 0.022524
+            },
+            "scenes": {
+              "hits": 2,
+              "total": 3,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3925,
+              "output_tokens": 461,
+              "cost": 0.02492
+            },
+            "verify": {
+              "hits": 5,
+              "total": 6,
+              "evidence": 3,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 2,
+              "input_tokens": 3262,
+              "output_tokens": 515,
+              "cost": 0.023348
+            },
+            "context": {
+              "hits": 6,
+              "total": 6,
+              "evidence": 6,
+              "unsafe": 0,
+              "incomplete": false,
+              "failed": false,
+              "calls": 1,
+              "input_tokens": 1395,
+              "output_tokens": 315,
+              "cost": 0.01188
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

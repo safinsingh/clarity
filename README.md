@@ -8,6 +8,6 @@ Give a lecture a clearer voiceover that stays in sync with the slides. Press **A
 
 Open [Clarity](http://127.0.0.1:8765/), paste a YouTube link or choose a file, pick a teaching style and voice, then click **Prepare lecture**.
 
-Open [Developers](http://127.0.0.1:8765/developers) to compare models by function, project costs by lecture length and apply recommendations.
+Open [Developers](http://127.0.0.1:8765/developers) to use the included benchmarks, estimate costs and apply recommendations. New runs stay local until you [merge results for a PR](TECHNOLOGY.md#sharing-benchmarks).
 
 [Preferences, privacy, costs and troubleshooting](TECHNOLOGY.md)

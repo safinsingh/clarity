@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from . import benchmark, captions, eleven, media, mix, pipeline, prosody, workload
+from . import benchmark, captions, catalog, eleven, media, mix, pipeline, prosody, workload
 from .common import DATA, LIBRARY, ROOT, Problem, Stopped, digest, read, secret, write
 from .models import Budget, claude_budget
 from .style import PROFILES
@@ -206,13 +206,25 @@ class BenchmarkWorker(Worker):
         self.path = DATA / "benchmark-job.json"
 
     def produce(self, folder, kind, config, title):
-        result = benchmark.execute(folder, config, self.report, self.check)
-        result["id"] = self.job["token"]
+        video = catalog.identify(folder)
+        if isinstance(config, catalog.Replay):
+            snapshot, studies = config.studies(folder)
+            result = benchmark.compare_clips(folder, studies, self.report, self.check)
+            result["repeat"] = config.repeat
+            result["workload"] = snapshot.workload.model_dump() if snapshot.workload else None
+            if result["reference"]["key"] != snapshot.reference.key:
+                result["reference"]["warning"] = (
+                    "The rebuilt reference differs. This run will stay separate."
+                )
+        else:
+            result = benchmark.execute(folder, config, self.report, self.check)
+        result.update(id=self.job["token"], revision=benchmark.REVISION, **video)
         with self.lock:
             self.check()
-            result["judgments"] = read(feedback_path(result), {})
+            result["judgments"] = listening_feedback(result)
             benchmark.recommend(result, config.threshold)
             write(benchmark_path(result["id"]), result)
+            catalog.record(result)
         return {"report": result["id"]}
 
 
@@ -229,14 +241,42 @@ def feedback_path(result):
     )
 
 
+def listening_feedback(result):
+    # Carry each clip's ratings into its own namespace before applying pooled overrides.
+    feedback = {}
+    for span, key in zip(result["settings"].get("spans", []), result.get("clip_keys", [])):
+        single = {"code": result["code"], "reference": {"key": key}}
+        for case, heard in read(feedback_path(single), {}).items():
+            feedback[digest(span["start"], case)] = heard
+    feedback.update(read(feedback_path(result), {}))
+    return feedback
+
+
+def matching_lecture(snapshot):
+    if snapshot.revision == benchmark.REVISION:
+        for folder in LIBRARY.glob("*"):
+            if (
+                ID.fullmatch(folder.name)
+                and not folder.is_symlink()
+                and read(folder / "lecture.json", {}).get("current")
+                and catalog.matches(folder, snapshot)
+            ):
+                return folder.name
+
+
 def saved_report(token):
+    if token.startswith("shared-"):
+        snapshot = catalog.shared(token)
+        result = snapshot.report()
+        result["can_repeat"] = bool(matching_lecture(snapshot))
+        return result
     result = read(benchmark_path(token))
     if not result:
         raise Problem("This benchmark is unavailable.")
     # Reprice old comparisons against the latest selected mix without running models.
-    if ID.fullmatch(result["code"]):
+    if ID.fullmatch(result["code"]) and not result.get("repeat"):
         result["workload"] = workload.load(LIBRARY / result["code"])
-        benchmark.recommend(result, result["settings"]["threshold"])
+    benchmark.recommend(result, result["settings"]["threshold"])
     return result
 
 
@@ -291,7 +331,8 @@ def studies():
         ],
         "roles": benchmark.ROLES,
         "defaults": benchmark.DEFAULTS,
-        "reports": sorted(reports, key=lambda r: r["created"], reverse=True),
+        "reports": sorted(reports, key=lambda r: r["created"], reverse=True)
+        + [item.describe() for item in catalog.load(catalog.SHARED, catalog.Archive).results],
         "job": bench.get(),
     }
 
@@ -306,20 +347,53 @@ def stop_benchmark(token: str):
     return bench.cancel(token)
 
 
+@app.post("/api/benchmarks/{token}/repeat")
+def repeat_benchmark(token: str, request: dict):
+    code = matching_lecture(catalog.shared(token))
+    if not code:
+        raise Problem("Prepare the matching video with this benchmark revision first.")
+    return begin_benchmark(code, {**request, "repeat": token})
+
+
 @app.post("/api/lectures/{code}/benchmark")
 def begin_benchmark(code: str, request: dict):
     folder, meta = lecture(code)
     try:
-        study = benchmark.Study.model_validate(request)
+        if "repeat" in request:
+            study = catalog.Replay.model_validate(request)
+            _, studies = study.studies(folder)
+        else:
+            study = benchmark.Study.model_validate(request)
+            studies = [study]
     except ValidationError as exc:
         raise Problem(exc.errors()[0]["msg"].removeprefix("Value error, ")) from None
-    benchmark.clip(folder, study)
+    # Detect a damaged local file before spending credits on a new comparison.
+    catalog.load(catalog.LOCAL, catalog.Notebook)
+    for clip in studies:
+        benchmark.clip(folder, clip)
     return bench.begin(code, "benchmark", study, meta["title"])
 
 
 @app.get("/api/benchmarks/{token}")
 def benchmark_result(token: str):
-    return saved_report(token)
+    result = saved_report(token)
+    if not result.get("shared") and not result.get("video_sha256"):
+        for snapshot in catalog.load(catalog.SHARED, catalog.Archive).results:
+            if (
+                snapshot.reference.key == result["reference"]["key"]
+                and snapshot.revision == benchmark.REVISION
+                and catalog.matches(folder_for(result["code"]), snapshot)
+            ):
+                result["shared_id"] = snapshot.token
+                break
+    return result
+
+
+@app.post("/api/benchmarks/{token}/merge")
+def merge_benchmark(token: str):
+    with bench.lock:
+        benchmark_path(token)
+        return catalog.merge(token)
 
 
 class Grade(BaseModel):
@@ -332,6 +406,10 @@ class Grade(BaseModel):
 def grade(token: str, grade: Grade):
     with bench.lock:
         result = saved_report(token)
+        if result.get("shared"):
+            if grade.key:
+                raise Problem("Listening review requires a private report.")
+            return benchmark.recommend(result, grade.threshold)
         if grade.key:
             if not any(
                 c.get("key") == grade.key
@@ -349,6 +427,8 @@ def grade(token: str, grade: Grade):
             write(feedback_path(result), shared)
         benchmark.recommend(result, grade.threshold)
         write(benchmark_path(token), result)
+        if result.get("video_sha256"):
+            catalog.record(result)
         return result
 
 
@@ -361,6 +441,8 @@ class Audition(BaseModel):
 @app.post("/api/benchmarks/{token}/listen")
 def listen_to_trial(token: str, query: Audition):
     result = saved_report(token)
+    if result.get("shared"):
+        raise Problem("Listening review requires a private report.")
     case = next(
         (
             c

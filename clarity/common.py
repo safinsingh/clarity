@@ -32,11 +32,15 @@ def read(path, default=None):
     return json.loads(path.read_text())
 
 
-def write(path, value):
+def write(path, value, *, pretty=False):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as f:
         try:
-            json.dump(value, f, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            if pretty:
+                json.dump(value, f, ensure_ascii=False, allow_nan=False, indent=2)
+                f.write("\n")
+            else:
+                json.dump(value, f, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
             f.flush()
             os.fsync(f.fileno())
             os.replace(f.name, path)

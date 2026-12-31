@@ -1,13 +1,15 @@
 """Build a source-only release. New files must be opted in here."""
 
+import sys
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
     ".": ".env.example .gitignore README.md TECHNOLOGY.md pyproject.toml uv.lock Clarity.command",
+    "benchmarks": "results.json",
     "clarity": """
-        __init__.py __main__.py adaptive.py anthropic.py audit.py benchmark.py captions.py common.py controls.py editor.py
+        __init__.py __main__.py adaptive.py anthropic.py audit.py benchmark.py captions.py catalog.py common.py controls.py editor.py
         eleven.py interaction.py listening.py media.py mix.py models.py phrases.py pipeline.py
         pronunciation.py prosody.py qualifications.py retell.py scenes.py style.py
         terminology.py verify.py visual.py web.py windows.py workload.py
@@ -18,7 +20,7 @@ SOURCES = {
         sliders.js styles.js timing.js transcript.js
     """,
     "tests": """
-        conftest.py test_adaptive.py test_anthropic.py test_configuration.py test_audio_pipeline.py test_benchmark.py test_boundaries.py test_controls.py test_convention.py
+        conftest.py test_adaptive.py test_anthropic.py test_configuration.py test_audio_pipeline.py test_benchmark.py test_catalog.py test_boundaries.py test_controls.py test_convention.py
         test_prosody.py test_scenes.py test_services.py test_terminology.py test_timing.mjs test_costs.mjs test_workload.py
     """,
 }
@@ -36,6 +38,11 @@ def main():
         "ELEVENLABS_API_KEY=",
     ]:
         raise ValueError("The key template must be empty.")
+    # Never package a private report or an unrecognized field, even under the public name.
+    sys.path.insert(0, str(ROOT))
+    from clarity import catalog
+
+    catalog.load(catalog.SHARED, catalog.Archive)
     output = ROOT / "dist" / "clarity.zip"
     output.parent.mkdir(exist_ok=True)
     tmp = output.with_suffix(".tmp")

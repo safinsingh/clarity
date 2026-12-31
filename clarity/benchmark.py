@@ -642,27 +642,35 @@ def tally(role, trial, threshold, judgments):
         evidence //= 2
     if role in ("terms", "focused", "adaptive"):
         evidence = len({c["label"] for c in cases if not c["extra"]})
+    incomplete = role == "verify" and any(c.get("decision") == "missing" for c in cases)
+    trial.update(hits=hits, total=total, unsafe=unsafe, evidence=evidence, incomplete=incomplete)
+    if role in ("terms", "focused", "adaptive"):
+        trial["raw_hits"] = sum(c.get("weight", 1) for c in cases if not c["extra"] and c.get("raw"))
+        trial["reference_count"] = sum(c.get("weight", 1) for c in cases if not c["extra"])
+        trial["extra_count"] = total - trial["reference_count"]
+    qualify(role, trial, threshold)
+
+
+def qualify(role, trial, threshold):
+    """Apply identical eligibility rules to private cases and portable counts."""
+    hits, total = trial["hits"], trial["total"]
     score = hits / total if total else None
     reason = ""
     if trial["error"]:
         reason = "Unavailable"
     elif role in ("adaptive", "focused") and not trial["rechecks"]:
         reason = "No gaps to check"
-    elif evidence < 2:
+    elif trial["evidence"] < 2:
         reason = "Too few examples"
-    elif unsafe:
+    elif trial["unsafe"]:
         reason = "Accepted a changed claim"
-    elif role == "verify" and any(c.get("decision") == "missing" for c in cases):
+    elif trial["incomplete"]:
         reason = "Incomplete verdicts"
     elif hits == 0 or hits * 100 < threshold * total:
         reason = "Below threshold"
     elif trial["cost"] is None:
         reason = "No usage data"
-    if role in ("terms", "focused", "adaptive"):
-        trial["raw_hits"] = sum(c.get("weight", 1) for c in cases if not c["extra"] and c.get("raw"))
-        trial["reference_count"] = sum(c.get("weight", 1) for c in cases if not c["extra"])
-        trial["extra_count"] = total - trial["reference_count"]
-    trial.update(hits=hits, total=total, unsafe=unsafe, score=score, reason=reason)
+    trial.update(score=score, reason=reason)
 
 
 def sample_row(result, role):
@@ -691,7 +699,10 @@ def recommend(result, threshold):
         volume = row or sample
         for i, run in enumerate(result["runs"]):
             trial = run[role]
-            tally(role, trial, threshold, result["judgments"])
+            if "cases" in trial:
+                tally(role, trial, threshold, result["judgments"])
+            else:
+                qualify(role, trial, threshold)
             if not trial["reason"]:
                 estimate = None
                 if volume and role in DEFAULTS:
@@ -741,3 +752,49 @@ def execute(source, study, report=noop, check=noop):
         )
     check()
     return recommend(result, study.threshold)
+
+
+def compare_clips(folder, studies, report=noop, check=noop):
+    """Run each non-overlapping clip independently, preserving its cache and listening keys."""
+    if len(studies) == 1:
+        return execute(folder, studies[0], report, check)
+    parts = []
+    for i, study in enumerate(studies):
+
+        def progress(fraction, label, detail, index=i):
+            report((index + fraction) / len(studies), label, f"Clip {index + 1}/{len(studies)} · {detail}")
+
+        parts.append(execute(folder, study, progress, check))
+
+    spans = [{"start": s.start, "stop": s.stop} for s in studies]
+    reference = {
+        "key": digest([p["reference"]["key"] for p in parts]),
+        "warning": " ".join(dict.fromkeys(p["reference"]["warning"] for p in parts)).strip(),
+        **{
+            k: sum(p["reference"][k] for p in parts)
+            for k in ("excluded", "phrases", "slides", "fixes", "short", "scenes", "pairs", "labels")
+        },
+    }
+    runs = []
+    for i in range(len(studies[0].candidates)):
+        run = {}
+        for role in ROLES:
+            trials = [p["runs"][i][role] for p in parts]
+            missing = any(t["calls"] and t["cost"] is None for t in trials)
+            run[role] = {
+                "cases": [dict(c, clip=s.start) for s, t in zip(studies, trials) for c in t["cases"]],
+                "error": next((t["error"] for t in trials if t["error"]), ""),
+                **{k: sum(t[k] for t in trials) for k in ("calls", "cached", "seconds")},
+                **{
+                    k: None if missing else sum(t[k] or 0 for t in trials)
+                    for k in ("input_tokens", "output_tokens", "cost")
+                },
+            }
+            if not run[role]["calls"]:
+                run[role]["cost"] = None
+        runs.append(run)
+    result = dict(
+        parts[0], reference=reference, runs=runs, clip_keys=[p["reference"]["key"] for p in parts]
+    )
+    result["settings"].update(spans=spans, stop=studies[-1].stop)
+    return recommend(result, studies[0].threshold)

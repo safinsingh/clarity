@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from test_services import request
 
 from clarity import benchmark as b
-from clarity import controls, editor, models, retell, scenes, terminology, web
+from clarity import catalog, controls, editor, models, retell, scenes, terminology, web
 from clarity import pronunciation as pr
 from clarity.common import Problem, Stopped, write
 
@@ -40,6 +40,7 @@ def recording(tmp_path, monkeypatch):
     for start in [1, 11, 25]:
         words += timed("So we can actually run the CUDA program here on the CPU.", start=start)
     write(d / "scribe-v2.json", {"words": words})
+    (d / "original.mp4").write_bytes(b"example lecture")
     return d
 
 
@@ -201,6 +202,8 @@ def test_full_benchmark_and_developer_api(recording, monkeypatch):
     result = web.bench.produce(recording, "benchmark", study(), "Workshop")
     endpoint = "/api/benchmarks/" + result["report"]
     data = request("GET", endpoint).json()
+    assert catalog.load(catalog.LOCAL, catalog.Notebook).results[token].video_sha256 == data["video_sha256"]
+    assert not catalog.SHARED.exists()
     assert data["reference"]["pairs"] == 2
     assert data["choices"] == {"blocks": 0, "scenes": 0, "terms": None, "verify": 0, "context": 0}
     assert set(data["roles"]) == set(b.DEFAULTS)
@@ -226,6 +229,9 @@ def test_full_benchmark_and_developer_api(recording, monkeypatch):
         "POST", endpoint + "/grade", headers=headers, json={"threshold": 99, "key": key, "heard": False}
     ).json()
     assert changed["choices"]["context"] is None and changed["runs"][1]["context"]["hits"] == 1
+    entry = catalog.load(catalog.LOCAL, catalog.Notebook).results[token]
+    assert entry.threshold == 99 and entry.measurements[1].scores["context"].hits == 1
+    assert not catalog.SHARED.exists()
     assert len(seen) == count
     assert request("POST", endpoint + "/listen", headers=headers, json={"key": "bad"}).status_code == 400
 

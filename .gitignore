@@ -3,6 +3,7 @@
 !.env.example
 .venv/
 .clarity/
+/benchmarks/results.local.json
 __pycache__/
 .pytest_cache/
 .ruff_cache/

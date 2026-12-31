@@ -6,6 +6,7 @@ import { parseTime, precise } from './timing.js'
 let status,
   catalog,
   report,
+  repeat,
   poll,
   playing,
   currentCases = [],
@@ -375,18 +376,28 @@ function starters() {
   return available.length ? available : catalog.models.slice(0, 2)
 }
 function edit(item) {
+  $('history').value = ''
+  $('history').title = 'Saved benchmarks'
   if (!status.library.length) {
     view('empty')
     return
   }
+  repeat = item?.shared ? item.id : item?.settings?.repeat
   const q = item?.settings || pref('benchmarkModels', {})
   view('setup')
-  $('history').value = ''
-  $('history').title = 'Saved benchmarks'
   if (item && status.library.some((d) => d.id === item.code)) $('source').value = item.code
-  setClip(item?.settings)
+  $('clip-inputs').hidden = !!repeat
+  for (const field of $('clip-inputs').querySelectorAll('input,select,button'))
+    field.disabled = !!repeat
+  if (repeat) {
+    const source = catalog.reports.find((r) => r.id === repeat)
+    if (!source) throw Error('This comparison changed. Select the shared benchmark again.')
+    $('duration').textContent =
+      `${source.title} · ${time(source.settings)}. Only the models listed below will run.`
+  } else setClip(item?.settings)
   $('model-list').replaceChildren()
-  for (const m of q.candidates || starters()) addModel(m)
+  if (item?.shared) addModel()
+  else for (const m of q.candidates || starters()) addModel(m)
   $('minimum').value = q.threshold ?? 90
   const amounts = []
   for (const [provider, budget] of [
@@ -403,10 +414,13 @@ async function submit(e) {
   e.preventDefault()
   const candidates = [...$('model-list').children].map(fieldsValue)
   const threshold = +$('minimum').value
-  const q = { ...clip(), candidates, threshold }
+  const q = { ...(repeat ? {} : clip()), candidates, threshold }
   $('run').disabled = true
   try {
-    const j = await get(base(chosen()) + '/benchmark', q)
+    const j = await get(
+      repeat ? 'benchmarks/' + repeat + '/repeat' : base(chosen()) + '/benchmark',
+      q,
+    )
     remember('benchmarkModels', { candidates, threshold })
     await watch(j)
   } finally {
@@ -422,7 +436,9 @@ async function load() {
       .map((r) =>
         option(
           r.id,
-          `${r.title.length > 26 ? r.title.slice(0, 25).trimEnd() + '…' : r.title} · ${time(r.settings)} · ${new Date(r.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`,
+          r.shared
+            ? `${r.title} · ${time(r.settings)} · ${r.settings.candidates.length} models`
+            : `${r.title.length > 26 ? r.title.slice(0, 25).trimEnd() + '…' : r.title} · ${time(r.settings)} · ${new Date(r.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`,
         ),
       )
       .join('')
@@ -459,23 +475,41 @@ async function watch(j) {
     1100,
   )
 }
+function shareNote(note = '') {
+  $('share-note').hidden = !note
+  $('share-note').textContent = note
+}
 async function openReport(id) {
   report = await get('benchmarks/' + id)
   setupProjection()
-  $('duplicate').hidden = !!report.settings.spans
+  $('duplicate').hidden = !!report.settings.spans || !!report.shared
+  $('repeat').hidden = !(report.can_repeat || report.shared_id)
+  $('merge').hidden = !report.video_sha256 || !!report.shared
+  $('inspect').open = false
+  $('inspect').hidden = !!report.shared
+  shareNote(
+    report.shared && !report.can_repeat
+      ? 'To test more models, prepare the identical video in your library using the same benchmark revision.'
+      : '',
+  )
   view('report')
   $('history').value = id
-  $('history').title =
-    `${report.title} · ${time(report.settings)} · ${new Date(report.created).toLocaleString()}`
+  const range =
+    time(report.settings) +
+    (report.shared
+      ? ' · Revision ' + report.revision
+      : ' · ' + new Date(report.created).toLocaleString())
+  $('history').title = report.title + ' · ' + range
   $('task').innerHTML = visibleRoles()
     .map((k) => option(k, taskName(k)))
     .join('')
   $('task').value =
-    visibleRoles().find((k) => report.runs.some((r) => r[k].cases.length)) || visibleRoles()[0]
+    visibleRoles().find((k) => report.runs.some((r) => r[k].cases?.length)) || visibleRoles()[0]
   $('result-title').textContent = report.title
   $('export').href = '/api/benchmarks/' + report.id
   const r = report.reference
-  $('range').textContent = `${time(report.settings)} · ${new Date(report.created).toLocaleString()}`
+  $('range').textContent = range
+  $('result-title').title = report.video_sha256 || ''
   $('counts').innerHTML = Object.entries({
     phrases: 'phrases',
     slides: 'slides with text',
@@ -500,7 +534,9 @@ function matrix() {
     .map((k) => {
       const trials = report.runs.map((run) => run[k])
       const maximum = Math.max(0, ...trials.filter((t) => !t.error).map((t) => t.score ?? 0))
-      const heading = `<th scope="row"><button class="plain">${esc(taskName(k))}</button></th>`
+      const heading = report.shared
+        ? `<th scope="row">${esc(taskName(k))}</th>`
+        : `<th scope="row"><button class="plain">${esc(taskName(k))}</button></th>`
       if (trials.every((t) => !t.total && !t.error))
         return `<tr data-task="${k}">${heading}<td colspan="${ms.length}" class="missing">${esc(emptyReason[k])}</td></tr>`
       const cells = report.runs
@@ -539,6 +575,11 @@ function matrix() {
     )
   updateConfiguration()
   const cells = report.runs.flatMap((r) => visibleRoles().map((k) => r[k]))
+  if (report.shared) {
+    $('cost-note').textContent =
+      `Listening ratings informed ${report.listening_votes} pronunciation cases across candidates. Costs estimate fresh candidate calls, excluding baseline and shared reviews. Examples stay on the contributor’s device.`
+    return
+  }
   const judged = Object.keys(report.judgments).length
   $('cost-note').textContent =
     (judged ? `${judged} listening judgments applied. ` : '') +
@@ -549,6 +590,7 @@ function caseID(c) {
 }
 function inspect(selected) {
   stop()
+  if (report.shared) return
   const k = $('task').value
   $('matrix')
     .querySelectorAll('tr')
@@ -688,6 +730,7 @@ async function grade(change = {}) {
       ...change,
     })
     if (report?.id !== id || gradeVersion !== version) return
+    if (report.shared_id) fresh.shared_id = report.shared_id
     report = fresh
     matrix()
     inspect($('task').value === task ? point : null)
@@ -765,6 +808,33 @@ $('point').onchange = renderCase
 $('voice').onchange = stop
 $('new').onclick = handle(() => edit())
 $('duplicate').onclick = handle(() => edit(report))
+$('repeat').onclick = handle(async () =>
+  edit(report.shared ? report : await get('benchmarks/' + report.shared_id)),
+)
+$('merge').onclick = handle(async () => {
+  if (grading || report.shared || !report.video_sha256) return
+  if (
+    !window.confirm(
+      'Merge this run into benchmarks/results.json? It will include the video hash, size, clip times, model IDs, prices and aggregate metrics. Check custom model IDs for private names. Nothing is uploaded.',
+    )
+  )
+    return
+  const id = report.id
+  $('merge').disabled = true
+  try {
+    const result = await get('benchmarks/' + id + '/merge', {})
+    await load()
+    if (report?.id !== id) return
+    await openReport(result.id)
+    shareNote(
+      result.changed
+        ? 'Merged into benchmarks/results.json. Review the diff before committing it for a pull request.'
+        : 'This run is already in benchmarks/results.json.',
+    )
+  } finally {
+    $('merge').disabled = false
+  }
+})
 $('history').onchange = handle(() => ($('history').value ? openReport($('history').value) : edit()))
 $('threshold').onchange = handle(() => grade())
 $('source').onchange = () => setClip()

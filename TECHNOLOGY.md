@@ -83,6 +83,18 @@ The default 70/70 analysis uses the John Wright teaching style. An extra review 
 
 The five choices control the corresponding production steps. Scene planning, independent scene review, final audio checks and delivery direction retain dedicated models. The reference is cached by clip, transcript, slide evidence and baseline version. Candidate requests have a separate cache so a default model never gets its reference answer as its trial. The short rewrite reviewer sees the surrounding context and checks only scored drafts. Identical concurrent requests to the same cache share one call. Costs beneath scores cover the candidate requests alone. Voice previews use ElevenLabs. Exports can contain private lecture excerpts.
 
+### Sharing benchmarks
+
+Select **Shared** in the saved benchmarks list to explore the included clip results or the combined comparison. You can change the score threshold, estimate costs and apply recommendations without running models. Shared results use the contributor’s function split.
+
+**Test new models** appears when the identical video is prepared locally and the benchmark revision matches. Clarity checks the SHA-256 of the video bytes, so a different encode counts as a different source. Enter just the models you want to test. Clarity reruns the saved time ranges independently, reuses local references and cached requests when available, and combines the scored cases. A fresh reference or an uncached request uses API credits. Listening ratings stay local and can affect pronunciation scores.
+
+1. Run a benchmark and review it. Each run adds an entry to `benchmarks/results.local.json`, which Git ignores. Ratings update that entry.
+2. Choose **Merge into shared results** on the run. Confirm to update [`benchmarks/results.json`](benchmarks/results.json) locally. This action does not commit or upload anything.
+3. Review `git diff -- benchmarks/results.json` and include only that file in your results PR. Check that any custom model IDs are safe to publish.
+
+Matching video, clips, revision, reference and workload let new models join the same comparison. Exact duplicates are skipped. Different references or conflicting measurements stay separate. The shared file contains video size and hash, clip times, a reference fingerprint, model IDs, prices and aggregate counts. A hash can identify a video to someone with a copy. Private reports, transcripts, judgments, prompts, audio and provider messages stay out. **Save JSON** on a private report can include excerpts and is unsuitable for a PR.
+
 ### What does a lecture cost?
 
 Set **Lecture length** to compare the current or edited configuration with the suggested mix. The bottom row estimates each model across all active configurable functions, regardless of whether it qualified. Both estimates include fixed stages. Open **Function split and costs** to edit call counts for the reference length. Edits to the split reset when you switch reports.

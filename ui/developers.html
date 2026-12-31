@@ -67,7 +67,7 @@
         <progress id="progress" max="1"></progress>
       </section>
       <form id="setup" class="panel" hidden>
-        <div class="inputs">
+        <div class="inputs" id="clip-inputs">
           <label>Lecture<select id="source"></select></label>
           <label>Start<input id="start" value="0:00" required /></label>
           <label>End<input id="stop" required /></label>
@@ -170,10 +170,13 @@
             <span>Costs under scores cover the clip.</span>
           </p>
           <div class="tools">
+            <button class="plain" id="repeat" hidden>Test new models</button>
             <button class="plain" id="duplicate">Edit setup</button>
+            <button class="plain" id="merge" hidden>Merge into shared results</button>
             <a id="export" class="plain" download="clarity-benchmark.json">Save JSON</a>
           </div>
         </div>
+        <p id="share-note" class="hint" role="status" hidden></p>
         <details id="inspect" class="split">
           <summary>Review examples</summary>
           <div class="heading-bar examples">
@@ -210,7 +213,7 @@
           <p>
             For a measured mix, Clarity compares qualifying models at the same input and output
             volumes. Ties favor accuracy, then lower clip cost. Unused functions keep their settings.
-            Select any function for examples and reasons.
+            Private runs include examples for each function.
           </p>
           <p id="counts"></p>
           <p id="cost-note"></p>

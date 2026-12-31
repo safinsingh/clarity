@@ -2,7 +2,7 @@
 
 import pytest
 
-from clarity import common, eleven, models, web
+from clarity import catalog, common, eleven, models, web
 from clarity.phrases import Phrase
 
 
@@ -20,6 +20,8 @@ def offline(monkeypatch, tmp_path):
     monkeypatch.setattr(models.httpx, "post", no_request)
     monkeypatch.setattr(eleven.httpx, "get", no_request)
     monkeypatch.setattr(web, "worker", web.Worker())
+    monkeypatch.setattr(catalog, "SHARED", tmp_path / "benchmarks" / "results.json")
+    monkeypatch.setattr(catalog, "LOCAL", tmp_path / "benchmarks" / "results.local.json")
 
 
 @pytest.fixture
