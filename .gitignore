@@ -26,3 +26,7 @@ __pycache__/
 *.ogg
 *.aac
 *.flac
+
+# Only the two public, synthetic examples belong in version control.
+!/docs/demo/clarity.mp4
+!/docs/demo/Why Satellites Stay in Orbit.mp4
