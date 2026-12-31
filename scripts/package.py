@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
     ".": ".env.example .gitignore README.md TECHNOLOGY.md pyproject.toml uv.lock Clarity.command",
     "benchmarks": "results.json",
-    "docs/demo": "README.md",
+    "docs/demo": "README.md player.jpg",
     "clarity": """
         __init__.py __main__.py adaptive.py anthropic.py audit.py benchmark.py captions.py catalog.py common.py controls.py editor.py
         eleven.py interaction.py listening.py media.py mix.py models.py pace.py phrases.py pipeline.py

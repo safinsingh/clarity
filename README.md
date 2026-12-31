@@ -9,8 +9,8 @@ Clarity gives you a second way to hear an explanation. It rephrases the tricky p
 https://github.com/user-attachments/assets/a0fe9c19-2ecb-4591-be10-96b2748ffae5
 
 <p align="center">
-  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/clarity.mp4">Download demo</a> ·
-  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4">Sample lecture</a> ·
+  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/clarity.mp4">Save demo</a> ·
+  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4">Try this lesson</a> ·
   <a href="docs/demo/README.md">Transcript</a>
 </p>
 
@@ -24,7 +24,7 @@ cd clarity
 cp .env.example .env.local
 ```
 
-In `.env.local`, add your ElevenLabs API key and a key for OpenAI or Anthropic. With both, Claude can take over if OpenAI runs out of credit. Then start Clarity.
+In `.env.local`, add your ElevenLabs API key and a key for OpenAI or Anthropic. If you add both language providers, Claude can take over when OpenAI credits run out. Then start Clarity.
 
 ```sh
 uv run --frozen python -m clarity
@@ -32,9 +32,11 @@ uv run --frozen python -m clarity
 
 ## Your first listen
 
-1. Open [Clarity](http://127.0.0.1:8765/) and click **New lecture**. Paste a YouTube link or choose **Local file**.
+1. Open [Clarity](http://127.0.0.1:8765/). In **New lecture**, paste a YouTube link or choose **Local file**.
 2. Pick a **teaching style** and a **voice**. The demo uses the **John Wright** style with **Alice** as narrator. Try **Preview**, then click **Prepare lecture**.
 3. Look for the green marks. Pick a passage and click **Compare** to read and play both versions. Press <kbd>T</kbd> to show or hide the transcript.
+
+![Clarity playing the satellite lesson at 0:06. The green passage on the timeline matches the new wording in the transcript, with buttons to hear the original or compare versions.](docs/demo/player.jpg)
 
 <details>
 <summary><strong>Only need help with one passage?</strong></summary>
