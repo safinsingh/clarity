@@ -216,6 +216,10 @@ def _parallel(items, workers, process, check):
                 pending.cancel()
 
 
+def _count(n, item):
+    return f"{n} {item}" if n == 1 else f"{n} {item}s"
+
+
 def decisions(folder, settings, rows, ocr, report=noop, check=noop):
     results = {}
     if settings.by_scene:
@@ -233,7 +237,7 @@ def decisions(folder, settings, rows, ocr, report=noop, check=noop):
             report(
                 0.40 + 0.29 * i / len(parts),
                 "Checking each explanation",
-                f"{i} of {len(parts)} sections reviewed",
+                f"{i} of {_count(len(parts), 'section')} reviewed",
             )
         return results
     wanted = {
@@ -262,7 +266,9 @@ def decisions(folder, settings, rows, ocr, report=noop, check=noop):
     for i, (_, items) in enumerate(_parallel(groups, 3, draft, check), 1):
         results.update((n, d) for n, d in items.items() if n in wanted)
         report(
-            0.40 + 0.29 * i / len(groups), "Editing for the ear", f"{i} of {len(groups)} sections reviewed"
+            0.40 + 0.29 * i / len(groups),
+            "Editing for the ear",
+            f"{i} of {_count(len(groups), 'section')} reviewed",
         )
     # Revisit only complete, tangled thoughts the inexpensive pass left unclassified.
     extra = [
@@ -330,7 +336,7 @@ def perform(folder, settings, rows, results, report=noop, check=noop):
         except Problem as e:
             return e
 
-    report(0.70, "Recording changes", f"{len(targets)} thoughts approved")
+    report(0.70, "Recording changes", f"{_count(len(targets), 'passage')} approved")
     for i, (n, clip) in enumerate(_parallel(targets, 2, speak_one, check), 1):
         if isinstance(clip, Problem):
             results[n] = {"status": "protected", "reason": "unavailable"}
@@ -344,7 +350,7 @@ def perform(folder, settings, rows, results, report=noop, check=noop):
         report(
             0.70 + 0.18 * i / len(targets),
             "Recording changes",
-            f"{i} of {len(targets)} thoughts checked for timing",
+            f"{i} of {_count(len(targets), 'passage')} checked for timing",
         )
     if issues and not clips:
         raise Problem(issues[-1])
@@ -501,7 +507,7 @@ def audit_takes(folder, settings, rows, ocr, results, clips, report=noop, check=
         report(
             0.88 + 0.01 * i / len(groups),
             "Checking final readings",
-            f"{i} of {len(groups)} sections checked",
+            f"{i} of {_count(len(groups), 'section')} checked",
         )
 
 
@@ -665,7 +671,7 @@ def _process(folder, settings, report, check, fallback):
     meta["versions"] = [summary] + [v for v in meta["versions"] if v["id"] != key]
     meta["current"] = key
     write(folder / "lecture.json", meta)
-    report(1, "Ready", f"{count} thoughts clarified")
+    report(1, "Ready", f"{_count(count, 'passage')} clarified")
     return key
 
 

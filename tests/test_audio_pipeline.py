@@ -498,3 +498,12 @@ def test_compact_render_preserves_packets_and_source_pauses(tmp_path, monkeypatc
         return np.max(np.abs(sound[a : a + RATE // 5]))
 
     assert level(8.6) < 0.005 and level(9.1) > 0.1
+
+
+def test_spoken_captions_avoid_an_isolated_final_word():
+    text = "fast enough for the surface to curve away beneath you as you fall."
+    words = [(s, i * 0.24, i * 0.24 + 0.21) for i, s in enumerate(text.split())]
+    lines = captions.pack(words, 0, 4, balance=True)
+    assert lines[-1]["text"] == "as you fall."
+    assert " ".join(c["text"] for c in lines) == text
+    assert lines[0]["end"] <= lines[-1]["start"]

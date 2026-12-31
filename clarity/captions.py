@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 from . import pace, pronunciation
 from .common import read, write
 from .mix import RATE, decode, samples, space_beats
 from .phrases import _groups, phrases
 
 
-def pack(words, start, end):
+def pack(words, start, end, *, balance=False):
     """Make short readable captions. Never extend a cue beyond its thought."""
     cues = []
     held = []
@@ -18,8 +20,19 @@ def pack(words, start, end):
         last = i + 1 == len(words)
         following = words[i + 1] if not last else ("", end, end)
         punct = text.rstrip().endswith((".", "?", "!", ",", ";", ":", "—"))
+        # A long final clause can otherwise leave its last word flashing on its own.
+        # Keep short endings together when the next line can carry all three words.
+        tail = words[i + 1 :] if balance and len(words) - i == 4 and len(held) >= 4 else []
+        split_early = (
+            bool(tail)
+            and tail[-1][2] - tail[0][1] <= 3.85
+            and all(b[1] - a[2] <= 0.42 for a, b in pairwise(tail))
+            and len(" ".join(w[0] for w in tail)) <= 64
+            and (len(" ".join(w[0] for w in held + tail)) > 64 or tail[-1][2] - held[0][1] > 3.85)
+        )
         if not (
             last
+            or split_early
             or len(text) + len(following[0]) > 64
             or following[2] - held[0][1] > 3.85
             or following[1] - word[2] > 0.42
@@ -86,7 +99,7 @@ def spoken_cues(folder, row, profile_id):
             row.get("text", raw), raw, pronunciation.recorded(folder, row)
         )
     ]
-    return pack(intervals, row["start"], end)
+    return pack(intervals, row["start"], end, balance=True)
 
 
 def add_mix_cues(folder, rows, profile_id):

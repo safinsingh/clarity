@@ -141,7 +141,8 @@ def verify(folder, version=None):
         if summary["settings"].get("expressive"):
             assert directed == summary["directed"], "Incorrect count of directed readings"
         assert captions.webvtt(data).startswith("WEBVTT\n")
-        print(f"{key} · {edits} changes · {track_info['duration']:.3f}s · verified", flush=True)
+        changes = "1 change" if edits == 1 else f"{edits} changes"
+        print(f"{key} · {changes} · {track_info['duration']:.3f}s · verified", flush=True)
         checked += 1
     if not checked:
         raise ValueError("No saved mix matches this selection.")
