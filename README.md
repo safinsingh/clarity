@@ -9,8 +9,8 @@ Clarity rephrases tricky passages in a teaching style and voice you choose. The 
 https://github.com/user-attachments/assets/e8c70203-ad4c-4039-a33e-2fef0b06f883
 
 <p align="center">
-  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/clarity.mp4">Download demo</a> ·
-  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4">Try the 40-second lesson</a> ·
+  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/clarity.mp4">Save demo</a> ·
+  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4">Try the lesson</a> ·
   <a href="docs/demo/README.md">Transcript</a>
 </p>
 
@@ -32,7 +32,7 @@ uv run --frozen python -m clarity
 
 ## Your first listen
 
-1. Open [Clarity](http://127.0.0.1:8765/) and click **New lecture**. Paste a YouTube link or choose **Local file**. To follow along, use the [satellite lesson](https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4).
+1. In [Clarity](http://127.0.0.1:8765/), click **New lecture**. Paste a YouTube link or choose **Local file** to try the [40-second satellite lesson](https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4).
 2. Pick a **teaching style** and **voice**. The demo uses the **John Wright** style with **Alice**. Click **Preview** to hear the voice, then **Prepare lecture**.
 3. Press play. Green marks show where Clarity steps in. Want the lecturer’s exact words? Click **Hear original** in the transcript. When the replay ends, you’re right back where you left off.
 
