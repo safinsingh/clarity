@@ -40,6 +40,11 @@ export function previewEdit(rows, time) {
   return edited.find((r) => r.end > time) ?? edited.at(-1)
 }
 
+export function mixRate(base, multiplier, row, time) {
+  if (row?.status !== 'changed' || time < row.start || time >= row.end) return base
+  return base * multiplier
+}
+
 export function safeSkipPoints({ rows, cuts, video, duration }) {
   if (!video || !cuts?.length) return []
   const points = []

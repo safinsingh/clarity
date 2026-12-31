@@ -562,6 +562,7 @@ h3 {
 .transport {
   padding: 15px 17px;
   gap: 3px;
+  flex-wrap: wrap;
 }
 .switch {
   background: #eef1ee;
@@ -1154,6 +1155,21 @@ dialog::backdrop {
 }
 .inline select {
   flex: 1;
+}
+.voice-speed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 17px 0;
+}
+.voice-speed .field-name {
+  margin-bottom: 4px;
+}
+select#voice-speed {
+  width: 94px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 .voice-label {
   display: flex;

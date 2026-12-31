@@ -11,7 +11,7 @@ import {
   reasons,
 } from './common.js'
 import { icon } from './icons.js'
-import { safeSkipPoints, crossedSkip } from './timing.js'
+import { safeSkipPoints, crossedSkip, mixRate } from './timing.js'
 
 const videos = { original: $('original'), mix: $('mix') }
 const surface = $('media'),
@@ -31,7 +31,21 @@ let changes = [],
   revision = 0
 let vol = clamp(+pref('volume', 0.85), 0, 1),
   mute = pref('muted', false)
-let speed = pref('speed', 1)
+export const voiceRates = [0.8, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.5]
+export let voiceSpeed = Number(pref('voiceSpeed', 1))
+if (!voiceRates.includes(voiceSpeed)) voiceSpeed = 1
+let speed = +pref('speed', 1)
+export function applySpeed(media, generated = false) {
+  const rate = generated ? speed * voiceSpeed : speed
+  media.defaultPlaybackRate = rate
+  media.playbackRate = rate
+}
+function syncMixRate() {
+  if (!lecture || !isMix()) return
+  const t = time()
+  const rate = mixRate(speed, voiceSpeed, lastBefore(changes, t), t)
+  if (Math.abs(active.playbackRate - rate) > 0.0001) active.playbackRate = rate
+}
 let skipping = pref('skipToVisual', false),
   skips = [],
   previousTime = null,
@@ -114,8 +128,7 @@ export function openPlayer(data, position = 0, track = pref('track', 'mix')) {
     v.preload = which === preferred ? 'auto' : 'metadata'
     if (poster) v.poster = `/api/lectures/${data.id}/frames/${poster.id}.jpg`
     v.src = stream(data, which)
-    v.defaultPlaybackRate = speed
-    v.playbackRate = speed
+    applySpeed(v)
   }
   lastSave = -1
   activate(preferred, clamp(position, 0, Math.max(0, data.duration - 0.05)), false)
@@ -165,6 +178,7 @@ async function play() {
   if (!lecture) return
   const v = active,
     request = revision
+  syncMixRate()
   try {
     await v.play()
     if (v !== active) v.pause()
@@ -352,6 +366,7 @@ function tick(force = false) {
     return
   }
   const r = lastBefore(lecture.rows, t)
+  syncMixRate()
   $('time').textContent = clock(t)
   $('scrub').value = t
   $('scrub').setAttribute('aria-valuetext', clock(t) + ' of ' + clock(lecture.duration))
@@ -373,7 +388,7 @@ function loop(t) {
   if (t - lastPaint > 45 || replay) {
     lastPaint = t
     tick()
-  }
+  } else if (voiceSpeed !== 1) syncMixRate()
   if (!active.paused) anim = requestAnimationFrame(loop)
 }
 let bg = null
@@ -505,12 +520,19 @@ $('mute').onclick = () => {
   volume()
   remember('muted', mute)
 }
-$('speed').onchange = (e) => {
-  speed = +e.target.value
+export function setVoiceSpeed(rate) {
+  if (!voiceRates.includes(rate)) return
+  voiceSpeed = rate
+  remember('voiceSpeed', rate)
+  syncMixRate()
+  ui.speedChanged?.()
+}
+$('speed').onchange = () => {
+  speed = Number($('speed').value)
   remember('speed', speed)
-  for (const v of Object.values(videos)) {
-    v.defaultPlaybackRate = v.playbackRate = speed
-  }
+  for (const video of Object.values(videos)) applySpeed(video)
+  syncMixRate()
+  ui.speedChanged?.()
 }
 $('captions').onclick = () => {
   caps = !caps

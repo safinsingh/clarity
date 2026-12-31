@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   crossedSkip,
+  mixRate,
   safeSkipPoints,
   previewEdit,
   parseTime,
@@ -16,6 +17,17 @@ import {
 const changed = { status: 'changed', start: 10, end: 25, audio: { spoken: 10 }, id: 0 }
 const other = { status: 'kept', start: 26, end: 32, id: 1 }
 const lecture = { rows: [changed, other], cuts: [{ time: 25.1 }], duration: 60, video: true }
+
+test('Clarity speed covers each full clarified clip, including its quiet tail', () => {
+  assert.equal(mixRate(1.5, 1.2, null, 0), 1.5)
+  assert.equal(mixRate(1.5, 1.25, changed, 10), 1.875)
+  assert.equal(mixRate(1.25, 0.8, changed, 19.9), 1)
+  assert.equal(mixRate(1.5, 1.25, changed, 20), 1.875)
+  assert.equal(mixRate(1.5, 1.25, changed, 25), 1.5)
+  assert.equal(mixRate(1.5, 1.25, { ...changed, start: 30, end: 40 }, 35), 1.875)
+  assert.equal(mixRate(1.5, 1.25, changed, 26), 1.5)
+  assert.equal(mixRate(1.5, 1.25, other, 29), 1.5)
+})
 
 test('preview the current approved edit, then the next or last available one', () => {
   const next = { ...changed, start: 33, end: 48, id: 2 }

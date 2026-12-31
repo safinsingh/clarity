@@ -129,7 +129,7 @@ function compare(row) {
         a.volume = +pref('volume', 0.85)
         a.muted = pref('muted', false)
         a.currentTime = Math.max(0, row.start - 0.045)
-        a.playbackRate = +pref('speed', 1)
+        player.applySpeed(a, b.dataset.track === 'mix')
         b.innerHTML = icon('pause') + 'Pause'
         const stop = () => {
           if (a === audition) {
@@ -153,6 +153,10 @@ function compare(row) {
   )
 }
 player.onPlayer({
+  speedChanged() {
+    if (sample) player.applySpeed(sample, true)
+    if (audition) player.applySpeed(audition, audition.dataset.track === 'mix')
+  },
   mode: transcript.syncTrack,
   tick: transcript.update,
   compare,
@@ -338,6 +342,13 @@ function editSettings(add = false) {
   </div>`
       : ''
   }
+  <label class="voice-speed" for="voice-speed">
+    <span><span class="field-name">Clarity speed</span>
+    <span class="description">Multiplies audio and video speed for every Clarified clip. Applies immediately.</span></span>
+    <select class="select" id="voice-speed" aria-label="Clarity speed">
+      ${player.voiceRates.map((rate) => `<option value="${rate}" ${rate === player.voiceSpeed ? 'selected' : ''}>${rate}×</option>`).join('')}
+    </select>
+  </label>
   <details id="preferences" ${add ? '' : 'open'}>
     <summary>Preferences ${icon('down')}</summary>
     <div class="adjustments" id="global-sliders"></div>
@@ -481,7 +492,9 @@ function editSettings(add = false) {
       b.textContent = 'Sync ElevenLabs voices'
     }
   }
+  $('voice-speed').onchange = (e) => player.setVoiceSpeed(Number(e.target.value))
   form.onchange = (e) => {
+    if (e.target === $('voice-speed')) return
     if (!$('style-editor').contains(e.target)) updateAction()
   }
   form.addEventListener('modelschange', updateAction)
@@ -509,6 +522,7 @@ function editSettings(add = false) {
           resp.headers.get('X-Clarity-Model') === 'eleven_v4' ? 'Eleven v4' : 'Timing fallback'
       }
       sample = new Audio(URL.createObjectURL(blob))
+      player.applySpeed(sample, true)
       sample.onended = () => {
         if (id === previewing) resetPreview()
       }
