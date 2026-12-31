@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from . import benchmark, captions, catalog, eleven, media, mix, pipeline, prosody, workload
+from . import benchmark, captions, catalog, eleven, media, mix, pace, pipeline, prosody, workload
 from .common import DATA, LIBRARY, ROOT, Problem, Stopped, digest, read, secret, write
 from .models import Budget, claude_budget
 from .style import PROFILES
@@ -597,6 +597,11 @@ def get_lecture(code: str, version: str = ""):
         manifest = read(version_path(folder, meta, key).with_suffix(".json"))
         if manifest:
             timeline.update(manifest)
+    timeline["sync"] = pace.Clock(timeline["rows"]).points
+    for row in timeline["rows"]:
+        if row.get("status") == "changed" and row.get("audio", {}).get("spoken"):
+            row["speechEnd"] = min(row["end"], row["start"] + pace.source_span(row))
+            row["legacyRate"] = pace.legacy_rate(row)
     return {**meta, **timeline, "selected": key}
 
 
@@ -668,7 +673,10 @@ def sample_line(code: str, key: str, row: int, choices: Choices):
         clip = pipeline.preview_line(folder, version, row, settings)
         model = read(clip.take.with_suffix(".json")).get("model", "eleven_multilingual_v2")
         audio = mix.preview_audio(clip)
-    return Response(audio, media_type="audio/mpeg", headers={"X-Clarity-Model": model})
+    rate = pace.legacy_rate(version["rows"][row]) if getattr(clip, "saved_samples", None) is None else 1
+    return Response(
+        audio, media_type="audio/mpeg", headers={"X-Clarity-Model": model, "X-Clarity-Rate": str(rate)}
+    )
 
 
 @app.get("/")

@@ -81,7 +81,8 @@ def test_identical_text_new_performance_separate_cache():
     assert pipeline.Settings().version_id() != "8a8de25f4099a920"  # Fixed-alias mix
     classic = pipeline.Settings(frequency=70, depth=70)
     assert classic.version_id() != "a0febb0e873a8b89"
-    assert classic.version_id() == "28602a748e72155d"
+    assert classic.version_id() != "28602a748e72155d"  # Fixed-duration mix
+    assert classic.version_id() == "305ccd3b85c2f657"
     assert classic.version_id() != replace(classic, voice_cues={"opening": "softly"}).version_id()
     assert web.Choices().settings() == classic
 
@@ -108,7 +109,7 @@ def test_untrusted_directions_cannot_change_content_or_address_the_listener():
         ],
         ["cache", "a phrase", "data", "fast", "full"],
     )
-    assert r.marked.count("[") == 2
+    assert r.marked.count("[") == 1 and r.marked.startswith("The cache")
     assert "DATA" in r.marked and "FAST" in r.marked and "CACHE" not in r.marked
     assert "wait" not in r.marked and "invent" not in r.marked
     for pace in [-2, -1, 0, 1, 2]:
@@ -158,6 +159,7 @@ def test_directed_preview_uses_approved_text_no_unspoken_cues_in_sidecar(monkeyp
         assert res.status_code == 200 and res.content.startswith(b"ID3")
     assert len(calls) == 2 and calls[0]["model_id"] == "eleven_v4"
     assert "[softly]" in calls[1]["text"]
+    assert not calls[0]["text"].startswith("[")
     assert calls[1]["model_id"] == "eleven_v4" and "speed" not in calls[1]["voice_settings"]
     assert "[slows slightly]" in calls[0]["text"] and "WHEN" in calls[1]["text"]
     reading = prosody.sample(eleven.SAMPLES["wright"], "wright", {"opening": "softly"})

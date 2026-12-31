@@ -10,7 +10,7 @@ SOURCES = {
     "benchmarks": "results.json",
     "clarity": """
         __init__.py __main__.py adaptive.py anthropic.py audit.py benchmark.py captions.py catalog.py common.py controls.py editor.py
-        eleven.py interaction.py listening.py media.py mix.py models.py phrases.py pipeline.py
+        eleven.py interaction.py listening.py media.py mix.py models.py pace.py phrases.py pipeline.py
         pronunciation.py prosody.py qualifications.py retell.py scenes.py style.py
         terminology.py verify.py visual.py web.py windows.py workload.py
     """,

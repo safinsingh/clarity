@@ -40,9 +40,28 @@ export function previewEdit(rows, time) {
   return edited.find((r) => r.end > time) ?? edited.at(-1)
 }
 
-export function mixRate(base, multiplier, row, time) {
-  if (row?.status !== 'changed' || time < row.start || time >= row.end) return base
-  return base * multiplier
+// All visible timecodes stay in lecture seconds. The second coordinate follows the muxed media.
+export function remap(points, t, inverse = false) {
+  if (!points?.length) return t
+  const from = inverse ? 1 : 0,
+    to = 1 - from
+  let low = 0,
+    high = points.length
+  while (low < high) {
+    const mid = (low + high) >>> 1
+    if (points[mid][from] <= t) low = mid + 1
+    else high = mid
+  }
+  if (!low) return t
+  const a = points[low - 1]
+  if (low % 2 === 0) return a[to] + (t - a[from])
+  const b = points[low]
+  return a[to] + ((t - a[from]) * (b[to] - a[to])) / (b[from] - a[from])
+}
+
+export function mixRate(base, row, time) {
+  if (row?.status !== 'changed' || time < row.start || time >= (row.speechEnd ?? row.end)) return base
+  return base * (row.legacyRate ?? 1)
 }
 
 export function safeSkipPoints({ rows, cuts, video, duration }) {
@@ -51,7 +70,7 @@ export function safeSkipPoints({ rows, cuts, video, duration }) {
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]
     if (row.status !== 'changed' || !(row.audio?.spoken > 0)) continue
-    const end = row.start + row.audio.spoken
+    const end = row.speechEnd ?? row.start + row.audio.spoken
     if (row.end - end < 0.2) continue
     // Keep a question's original room for a response, even when skip is on.
     if (/\?[”"’']?\s*$/.test(row.text || row.original || '')) continue
@@ -97,7 +116,8 @@ export const defaults = { frequency: 30, depth: 50, manual: false, expressive: f
 export function matchesMix(v, settings) {
   const s = v.settings
   if (s.parent || v.warnings || !s.expressive || s.explicit) return false
-  if (!settings.manual && settings.frequency && v.terminologyRevision !== 1) return false
+  if (!settings.manual && settings.frequency && (v.terminologyRevision !== 1 || v.paceRevision !== 1))
+    return false
   if (!settings.manual && settings.frequency && settings.depth >= 65 && v.sceneRevision !== 1)
     return false
   const { voice_cues = {}, style_notes = '', model_config_id = '', ...rest } = settings

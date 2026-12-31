@@ -108,6 +108,7 @@ class Settings:
         # A fresh narration must not reuse or overwrite a mix made with fixed aliases.
         if not self.manual and self.frequency:
             fields["terminologyRevision"] = TERMINOLOGY_REVISION
+            fields["paceRevision"] = 1
         if self.by_scene:
             fields["sceneRevision"] = 1
         if not self.manual:
@@ -599,7 +600,7 @@ def _process(folder, settings, report, check, fallback):
             rows,
             results,
             clips,
-            lambda f: report(0.89 + 0.10 * f, "Mixing the track", "Keeping the original video clock"),
+            lambda f: report(0.89 + 0.10 * f, "Mixing the track", "Aligning each slide with the narration"),
             review=review,
         )
     check()
@@ -642,6 +643,7 @@ def _process(folder, settings, report, check, fallback):
     summary["directed"] = sum(r.get("audio", {}).get("model") == "eleven_v4" for r in manifest_rows)
     if not settings.manual and settings.frequency:
         summary["terminologyRevision"] = TERMINOLOGY_REVISION
+        summary["paceRevision"] = 1
     if settings.by_scene:
         summary["sceneRevision"] = 1
     if settings.ranges:

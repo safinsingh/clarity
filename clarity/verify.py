@@ -6,21 +6,43 @@ import argparse
 import hashlib
 import itertools
 from dataclasses import replace
+from fractions import Fraction
 
-from . import captions, editor, media, mix, pronunciation, qualifications, scenes, windows
+from . import captions, editor, media, mix, pace, pronunciation, qualifications, scenes, windows
 from .common import LIBRARY, read
 from .phrases import phrases
 from .style import PROFILES
 
 
-def video_identity(path):
+def framehash(path):
     # With stream copy, framehash contains each compressed packet's timestamps,
     # duration, size and SHA-256, together with the stream time base.
-    payload = mix.run(
+    return mix.run(
         ["-i", str(path), "-map", "0:v:0", "-c", "copy", "-f", "framehash", "-hash", "sha256", "-"],
         timeout=1200,
     )
+
+
+def video_identity(path):
+    payload = framehash(path)
     return hashlib.sha256(payload).hexdigest(), sum(line.startswith(b"0,") for line in payload.splitlines())
+
+
+def verify_paced_video(source, output, clock):
+    def packets(file):
+        for line in framehash(file).splitlines():
+            if line.startswith(b"#tb 0: "):
+                tick = float(Fraction(line.split()[-1].decode()))
+            if line.startswith(b"0,"):
+                _, dts, pts, _, size, digest = line.split(b",", 5)
+                yield int(dts) * tick, int(pts) * tick, int(size), digest.strip(), tick
+
+    for before, after in zip(packets(source), packets(output), strict=True):
+        assert before[2:4] == after[2:4], "An encoded frame changed"
+        for ts in (0, 1):
+            assert abs(clock.media(before[ts]) - after[ts]) <= max(before[4], after[4]) + 1e-6, (
+                "Frame timing mismatch"
+            )
 
 
 def verify(folder, version=None):
@@ -42,8 +64,13 @@ def verify(folder, version=None):
         data = manifest["rows"]
         track = folder / (key + ".mp4") if summary["changes"] else source
         track_info = media.probe(track)
-        assert abs(track_info["duration"] - meta["duration"]) <= 0.04, "Media duration mismatch"
-        if identity:
+        clock = pace.Clock(data)
+        assert abs(track_info["duration"] - clock.media(meta["duration"])) <= 0.04, (
+            "Media duration mismatch"
+        )
+        if identity and clock.points:
+            verify_paced_video(source, track, clock)
+        elif identity:
             assert video_identity(track) == identity, "Picture content or timing changed"
         edits = directed = 0
         last_fade = 0.0
@@ -90,13 +117,13 @@ def verify(folder, version=None):
                     assert not qualifications.missing(r.original, entry["text"]), (
                         "Lost spoken qualification"
                     )
-                assert -0.001 <= r.seconds - a["spoken"] <= 0.701
+                assert -0.001 <= r.seconds - pace.saved(entry) - a["spoken"] <= 0.701
 
                 assert not any(r.start < c["time"] < r.end for c in timeline["cuts"])
             else:
                 assert not editor.validate(r, entry["text"], PROFILES[profile])
                 assert not editor.final_guard(r, entry["text"])
-            assert 0 < a["spoken"] <= r.seconds + 0.001 and a["tempo"] <= mix.MAX_TEMPO
+            assert 0 < a["spoken"] <= r.seconds - pace.saved(entry) + 0.001 and a["tempo"] <= mix.MAX_TEMPO
             assert -4.2 <= a["level"] <= 0.1
             assert last_fade <= a["fade_start"] <= r.start and a["fade_end"] >= r.end, (
                 f"Overlapping splice {r.id}"
@@ -106,7 +133,8 @@ def verify(folder, version=None):
             assert cues, f"Missing timed captions {r.id}"
             assert " ".join(c["text"] for c in cues) == entry["text"], f"Caption wording {r.id}"
             assert all(
-                r.start - 0.001 <= c["start"] < c["end"] <= r.start + a["spoken"] + 0.001 for c in cues
+                r.start - 0.001 <= c["start"] < c["end"] <= r.start + pace.source_span(entry) + 0.001
+                for c in cues
             )
             assert all(c["end"] <= d["start"] + 0.001 for c, d in itertools.pairwise(cues))
         assert edits == summary["changes"]

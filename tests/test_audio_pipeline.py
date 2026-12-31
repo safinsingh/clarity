@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from conftest import timed
 
-from clarity import audit, captions, controls, editor, media, mix, pipeline, prosody
+from clarity import audit, captions, controls, editor, media, mix, pace, pipeline, prosody, verify
 from clarity.common import Problem, read, write
 
 RATE = mix.RATE
@@ -376,3 +376,125 @@ def test_technical_reading_keeps_caption_offsets():
     assert (
         len([word for word, start, end in words if word == "AXI" and audio[start : end + 1] == "Axie"]) == 2
     )
+
+
+def test_pace_is_local_bounded_and_only_corrects_legacy_edits(thought):
+    text = "We can use the cache to avoid waiting."
+    assert pace.target(thought.original, text, 10) == 8
+    assert pace.target(thought.original, thought.original, 10) == 10
+    assert pace.target(thought.original, text, 2) == 2
+    assert pace.target(thought.original, "Yes.", 12) == 12
+    assert pace.target(thought.original * 9, "unpredictable computational complexity " * 5, 10) == 10
+    assert pace.load("a CPU") > pace.load("a bus")
+    row = {
+        "start": 0,
+        "end": 10,
+        "original": thought.original,
+        "text": text,
+        "status": "changed",
+        "audio": {"spoken": 10},
+    }
+    assert pace.legacy_rate(row) == 1.25
+    assert pace.legacy_rate(dict(row, status="kept")) == 1
+    for n in (0, 2 * RATE):
+        row["audio"].update(saved_samples=n)
+        assert pace.legacy_rate(row) == 1
+
+
+def test_piecewise_clock_preserves_intervening_audio_and_caption_times():
+    rows = [
+        {
+            "start": 1,
+            "end": 6,
+            "status": "changed",
+            "audio": {"saved_samples": RATE, "spoken": 3.9},
+            "spokenCues": [{"start": 1.5, "end": 4, "text": "A"}],
+        },
+        {"start": 6, "end": 7, "status": "kept", "original": "B"},
+        {
+            "start": 7,
+            "end": 12,
+            "status": "changed",
+            "audio": {"saved_samples": RATE // 2, "spoken": 4.5},
+            "spokenCues": [{"start": 7, "end": 12, "text": "C"}],
+        },
+    ]
+    clock = pace.Clock(rows)
+    assert clock.points == [(1, 1), (6, 5), (7, 6), (12, 10.5)]
+    assert [clock.media(t) for t in (0, 3.5, 6.5, 9.5, 14)] == [0, 3, 5.5, 8.25, 12.5]
+    assert pace.source_span(rows[0]) == pytest.approx(4.875)
+    vtt = captions.webvtt(rows)
+    assert "00:00:01.400 --> 00:00:03.400" in vtt
+    assert "00:00:05.000 --> 00:00:06.000" in vtt
+    assert "00:00:06.000 --> 00:00:10.500" in vtt
+    signal = np.arange(30 * RATE).reshape(-1, 2)
+    with pytest.raises(Problem, match="audible"):
+        mix._close_gaps(signal, clock)
+    keep = np.ones(len(signal), bool)
+    for a, b in clock.cuts:
+        keep[a:b] = False
+        signal[a:b] = 0
+    original = signal[keep]
+    mix._close_gaps(signal, clock)
+    np.testing.assert_array_equal(signal[: -clock.removed], original)
+    for bad in (
+        {"status": "kept"},
+        {"start": 5},
+        {"audio": {"saved_samples": -1}},
+        {"audio": {"saved_samples": RATE * 2}},
+    ):
+        with pytest.raises(Problem, match="Inconsistent"):
+            pace.Clock([rows[0], dict(rows[2], **bad)])
+
+
+def test_large_pacing_map_uses_a_file(tmp_path):
+    clock = pace.Clock(
+        {"start": i * 9, "end": i * 9 + 8, "status": "changed", "audio": {"saved_samples": RATE}}
+        for i in range(650)
+    )
+    option, path = clock.video_filter(tmp_path)
+    assert option == "-/bsf:v" and Path(path).read_text().startswith("setts=pts=")
+    assert clock.media(9 * 650) == 8 * 650
+
+
+@ffmpeg
+@pytest.mark.parametrize("video", [True, False])
+def test_compact_render_preserves_packets_and_source_pauses(tmp_path, monkeypatch, thought, video):
+    folder = tmp_path / "fixture"
+    make_source(folder)
+    source = folder / "original.mp4"
+    if not video:
+        source = folder / "audio.mp4"
+        mix.run(["-i", str(folder / "original.mp4"), "-vn", "-c:a", "copy", str(source)])
+    out = folder / "output.mp4"
+    text = "The cache saves us a wait."
+    row = replace(thought, end=7.48)
+    calls = []
+
+    def say(folder, *args):
+        calls.append(args[0].marked)
+        return record_tone(folder, *args)
+
+    monkeypatch.setattr(mix, "speak", say)
+    fit = mix.fit(folder, row, prosody.direct(text, "wright"), "river", "wright")
+    assert calls == [text] and fit is not None
+    assert fit.saved_samples == pytest.approx(RATE * row.seconds * 0.2, abs=1)
+    assert 0.98 <= fit.tempo <= 1.02
+    np.testing.assert_array_equal(mix.restore(folder, row, fit.details(), "wright").audio, fit.audio)
+    result = {0: {"start": row.start, "end": row.end, "status": "approved", "text": text}}
+    assert mix.render(source, out, 16, [row], result, {0: fit}) == 1
+    clock = pace.Clock(result.values())
+    assert media.probe(out)["duration"] == pytest.approx(clock.media(16), abs=0.035)
+    if video:
+        verify.verify_paced_video(source, out, clock)
+    else:
+        assert not media.probe(out)["video"]
+    # The second phrase is outside the edit, with its entire original gap intact.
+    stream = mix.run(["-i", str(out), "-vn", "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"])
+    sound = np.frombuffer(stream, dtype="<f4")
+
+    def level(t):
+        a = mix.samples(clock.media(t))
+        return np.max(np.abs(sound[a : a + RATE // 5]))
+
+    assert level(8.6) < 0.005 and level(9.1) > 0.1

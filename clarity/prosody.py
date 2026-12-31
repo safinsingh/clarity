@@ -13,7 +13,7 @@ from .style import direction
 
 # Cue text is closed. The planner can point at words but cannot supply speech or markup.
 OPENING = {
-    "wright": "relaxed, conversational",
+    "wright": "natural",
     "hug": "warm, quick and informal",
     "fletcher": "clear, measured and precise",
 }
@@ -24,7 +24,11 @@ CUES = {
     "aside": "quickly, understated",
     "settle": "gently, falling intonation",
 }
-CUE_OPTIONS = tuple(dict.fromkeys([*OPENING.values(), *CUES.values(), "thoughtfully", "softly", "briskly"]))
+CUE_OPTIONS = tuple(
+    dict.fromkeys(
+        [*OPENING.values(), *CUES.values(), "relaxed, conversational", "thoughtfully", "softly", "briskly"]
+    )
+)
 CUE_LABELS = {
     "opening": "Opening",
     "carry": "Continuation",
@@ -95,8 +99,8 @@ class Reading:
             return replace(self, alternate=True)
         start = self.offsets[0]
         opening = {
-            -2: "slowly, measured and deliberate",
-            -1: "slowly, thinking aloud",
+            -2: "clear and steady",
+            -1: "conversational",
             1: "briskly, conversational",
             2: "quick, flowing speech",
         }[level]
@@ -178,7 +182,7 @@ def direct(text, profile, turns=(), stress=(), cues=None):
     parts, offsets = [], []
     offset = 0
     for i, char in enumerate(sounds):
-        if i in positions:
+        if i in positions and positions[i] != "natural":
             cue = f"[{positions[i]}] "
             parts.append(cue)
             offset += len(cue)

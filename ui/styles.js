@@ -33,11 +33,11 @@ export function mountStyleEditor({ profiles, cueOptions, cueLabels }, saved, ini
       <textarea id="style-notes" rows="5" maxlength="1200" placeholder="Use the original style"></textarea>
       <details id="cue-details">
         <summary>Voice cues ${icon('down')}</summary>
-        <p class="description">Clarity marks the opening and up to two shifts within each thought. Cues stay out of the captions.</p>
+        <p class="description">Guide the opening and up to two shifts within a thought. Choose Natural to leave a moment to the voice.</p>
         <div class="cue-grid">${roles
           .map(
             (role) => `<label>${esc(cueLabels[role])}
-          <select id="cue-${role}">${cueOptions.map((c) => `<option value="${esc(c)}">[${esc(c)}]</option>`).join('')}</select>
+          <select id="cue-${role}">${cueOptions.map((c) => `<option value="${esc(c)}">${c === 'natural' ? 'Natural' : '[' + esc(c) + ']'}</option>`).join('')}</select>
         </label>`,
           )
           .join('')}</div>

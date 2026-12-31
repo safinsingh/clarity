@@ -8,14 +8,14 @@ from clarity.common import Problem, noop, write
 from clarity.pipeline import Settings
 from clarity.style import PROFILES
 
-BASE = "1c42a995ff00bce4"
+BASE = "835e9f3903d564ab"
 EDIT = "So, we can use the cache to avoid that wait."
 
 
 def test_mix_keys_and_resume_compatibility():
     assert Settings().version_id() == BASE
     assert Settings(frequency=30, depth=50, ranges=[]).version_id() == BASE
-    assert Settings(profile="hug", start=255, stop=555).version_id() == "d746b1b082294610"
+    assert Settings(profile="hug", start=255, stop=555).version_id() == "1af944cd35d04130"
     ids = {
         Settings(**kw).version_id()
         for kw in [

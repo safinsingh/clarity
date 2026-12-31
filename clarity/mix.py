@@ -9,12 +9,13 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+from . import pace
 from .common import Problem, noop, read
 from .eleven import speak
 from .prosody import Reading
 from .style import PROFILES
 
-RATE = 44100
+RATE = pace.RATE
 FRAME = RATE // 100
 MAX_TEMPO = 1.075
 STANDARD_MIN_TEMPO = 0.92
@@ -178,6 +179,7 @@ class Fit:
     speed: float
     tempo: float
     space: float
+    saved_samples: int | None = None
 
     def details(self):
         return {
@@ -186,6 +188,7 @@ class Fit:
             "tempo": round(self.tempo, 4),
             "spacing": round(self.space, 3),
             "take": self.take.stem,
+            **({"saved_samples": self.saved_samples} if self.saved_samples is not None else {}),
         }
 
 
@@ -229,35 +232,47 @@ def _long_pause(y):
     return any(b - a > 112 for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)))
 
 
-def _directed_fit(folder, room, reading, voice, profile, check):
-    """Try two complete v4 performances before changing delivery models."""
-    pace = -1 if not reading.custom_opening and len(reading.text) / (room / RATE) < 15.0 else 0
+def _directed_fit(folder, available, phrase, reading, voice, profile, check):
+    """Match spoken density before resorting to a different performance or stretching speech."""
+    room = samples(pace.target(phrase.original, reading.text, available / RATE))
+    if available - room < max(samples(0.25), 0.03 * available):
+        room = available
+
+    def finish(track, y, added, **kwargs):
+        # If the natural take needs slightly more time, give it video frames at a gentler rate.
+        width = min(available, max(room, samples((len(y) / RATE + 0.03) / 1.055)))
+        fit = _finish_directed(track, y, added, width, **kwargs)
+        if fit:
+            fit.saved_samples = available - width
+        return fit
+
+    performance = reading
     shorter = []
     for _ in range(2):
         check()
-        track = speak(folder, reading.paced(pace), voice, profile)
+        track = speak(folder, performance, voice, profile)
         decoded = decode(track)
         if decoded is None:
             return None
         x, marks = decoded
-        if not 0.55 <= len(x) / room <= 1.34:
+        if len(x) < 0.55 * room or len(x) > 1.34 * available:
             return None
         y, added = space_beats(x, marks, room, profile)
-        if len(y) + samples(0.028) > room * MAX_TEMPO:
-            pace += 1
+        if len(y) + samples(0.028) > available * MAX_TEMPO:
+            performance = reading.paced(1)
             continue
         if len(y) / STANDARD_MIN_TEMPO < room - samples(0.65):
             shorter.append((track, y, added))
-            pace -= 1
+            performance = reading.paced(-1)
             continue
-        return _finish_directed(track, y, added, room)
+        return finish(track, y, added)
 
     # V4 has no numeric speed control. Keep the more natural of the two
     # performances if a bounded pitch-preserving slowdown will fit it.
     # Leave a small margin rather than slowing every vowel to fill the window.
     for track, y, added in sorted(shorter, key=lambda item: len(item[1]), reverse=True):
         if len(y) / DIRECTED_MIN_TEMPO >= room - samples(0.65):
-            result = _finish_directed(track, y, added, room, rescue=True)
+            result = finish(track, y, added, rescue=True)
             if result is not None:
                 return result
     # Only a near miss can benefit from a single short breath at a real
@@ -274,7 +289,7 @@ def _directed_fit(folder, room, reading, voice, profile, check):
                     x, marks = decoded
                     y, added = space_beats(x, marks, room, profile)
                     rescue = len(y) / STANDARD_MIN_TEMPO < room - samples(0.65)
-                    result = _finish_directed(track, y, added, room, rescue=rescue)
+                    result = finish(track, y, added, rescue=rescue)
                     if result is not None:
                         return result
 
@@ -287,10 +302,10 @@ def _directed_fit(folder, room, reading, voice, profile, check):
     if decoded is None:
         return None
     x, marks = decoded
-    if not 0.55 <= len(x) / room <= 1.34:
+    if len(x) < 0.55 * room or len(x) > 1.34 * available:
         return None
     y, added = space_beats(x, marks, room, profile)
-    return _finish_directed(track, y, added, room, speed=speed)
+    return finish(track, y, added, speed=speed)
 
 
 def _finish_directed(track, y, added, room, *, rescue=False, speed=1.0):
@@ -319,7 +334,7 @@ def fit_continuous(folder, phrase, text, voice, profile_id, previous="", followi
     if room <= 0:
         return None
     if isinstance(text, Reading):
-        return _directed_fit(folder, room, text, voice, profile_id, check)
+        return _directed_fit(folder, room, phrase, text, voice, profile_id, check)
     speed = PROFILES[profile_id].rate
     tried = set()
     for attempt in range(3):
@@ -382,7 +397,7 @@ def restore(folder, phrase, spec, profile_id):
     if decoded is None:
         raise Problem("A saved take is missing. The previous mix is still available.")
     x, marks = decoded
-    room = samples(phrase.end) - samples(phrase.start)
+    room = samples(phrase.end) - samples(phrase.start) - spec.get("saved_samples", 0)
     x, added = space_beats(x, marks, room, profile_id)
     tempo = 1.0
     if len(x) > room:
@@ -393,7 +408,7 @@ def restore(folder, phrase, spec, profile_id):
         if tempo < STANDARD_MIN_TEMPO and read(track.with_suffix(".json"), {}).get("model") != "eleven_v4":
             raise Problem("The saved timing is outside the limits for this voice model.")
         x = atempo(x, tempo)
-    restored = Fit(x, track, spec["speed"], tempo, added / RATE)
+    restored = Fit(x, track, spec["speed"], tempo, added / RATE, spec.get("saved_samples"))
     if not all(spec[k] == v for k, v in restored.details().items()):
         raise Problem("A saved take has changed. The previous mix is still available.")
     return restored
@@ -450,7 +465,7 @@ def boundary(pcm, anchor, allowance, side):
 
 def replace(pcm, phrase, take, *, dry_run=False):
     a, b = samples(phrase.start), samples(phrase.end)
-    if a < 0 or b > len(pcm) or b <= a or len(take.audio) > b - a:
+    if a < 0 or b > len(pcm) or b <= a or len(take.audio) + (take.saved_samples or 0) > b - a:
         return None
     reference = speech_level(pcm[a:b].astype(np.float32) / 32768.0)
     voice = speech_level(take.audio)
@@ -490,6 +505,19 @@ def replace(pcm, phrase, take, *, dry_run=False):
     bed[a - lo : a - lo + len(track)] = track[:, None]
     pcm[lo:hi] = np.round(bed).clip(-32768, 32767).astype("<i2")
     return stats
+
+
+def _close_gaps(pcm, clock):
+    """Move PCM forward in bounded chunks, preserving the original pauses and fades."""
+    offset = 0
+    for i, (start, end) in enumerate(clock.cuts):
+        if np.any(pcm[start:end]):
+            raise Problem("Timing would cut audible speech. The previous mix is safe.")
+        offset += end - start
+        stop = clock.cuts[i + 1][0] if i + 1 < len(clock.cuts) else len(pcm)
+        for left in range(end, stop, RATE * 10):
+            right = min(left + RATE * 10, stop)
+            pcm[left - offset : right - offset] = pcm[left:right].copy()
 
 
 def render(source, destination, duration, rows, results, clips, progress=noop, review=None):
@@ -533,8 +561,15 @@ def render(source, destination, duration, rows, results, clips, progress=noop, r
             else:
                 results[n].update(status="changed", audio={**clip.details(), **stats})
                 count += 1
+        clock = pace.Clock(
+            {"start": rows[n].start, "end": rows[n].end, **results[n]} for n in sorted(clips)
+        )
+        _close_gaps(pcm, clock)
         pcm.flush()
         del pcm
+        if clock.removed:
+            with raw.open("r+b") as f:
+                f.truncate(raw.stat().st_size - 4 * clock.removed)
         progress(0.75)
         if count:
             temp = Path(td) / "track.mp4"
@@ -560,6 +595,7 @@ def render(source, destination, duration, rows, results, clips, progress=noop, r
                     "-1",
                     "-c:v",
                     "copy",
+                    *clock.video_filter(Path(td)),
                     "-c:a",
                     "aac",
                     "-b:a",

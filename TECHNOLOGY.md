@@ -54,6 +54,10 @@ FFmpeg and ffprobe prepare the media. Clarity combines word timestamps, pauses, 
 
 The editor aims to keep technical claims, qualifications and the lecturer’s interaction style intact. Review and timing checks can reject an edit. Expressive delivery runs automatically with Eleven v4. If the reading cannot fit, Clarity can try Multilingual v2 or keep the original. Check the original for anything important. Transcripts and rewrites can contain mistakes.
 
+Clarity estimates speaking pace from the words in each passage and its rewrite. When a shorter reading would otherwise sound stretched, it plays the same frames over less time, up to 1.25× for that passage. It preserves the pauses between edits. If a reading needs more time than the passage allows, the original stays in place.
+
+The player, transcript, highlights and track switch all use the **original lecture timestamps**. A downloaded mix can be shorter. Its WebVTT captions use the exported media clock. Older mixes get a bounded playback adjustment in Clarity while the saved files stay untouched. The speed control applies to both tracks.
+
 ## Setup and troubleshooting
 
 - Use Python 3.11–3.13 through uv. Make sure both `ffmpeg` and `ffprobe` are on your path. The current editing prompts target English lectures.

@@ -11,7 +11,7 @@ import {
   reasons,
 } from './common.js'
 import { icon } from './icons.js'
-import { safeSkipPoints, crossedSkip, mixRate } from './timing.js'
+import { safeSkipPoints, crossedSkip, mixRate, remap } from './timing.js'
 
 const videos = { original: $('original'), mix: $('mix') }
 const surface = $('media'),
@@ -31,19 +31,16 @@ let changes = [],
   revision = 0
 let vol = clamp(+pref('volume', 0.85), 0, 1),
   mute = pref('muted', false)
-export const voiceRates = [0.8, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.5]
-export let voiceSpeed = Number(pref('voiceSpeed', 1))
-if (!voiceRates.includes(voiceSpeed)) voiceSpeed = 1
 let speed = +pref('speed', 1)
-export function applySpeed(media, generated = false) {
-  const rate = generated ? speed * voiceSpeed : speed
+export function applySpeed(media, correction = 1) {
+  const rate = speed * correction
   media.defaultPlaybackRate = rate
   media.playbackRate = rate
 }
 function syncMixRate() {
   if (!lecture || !isMix()) return
   const t = time()
-  const rate = mixRate(speed, voiceSpeed, lastBefore(changes, t), t)
+  const rate = mixRate(speed, lastBefore(changes, t), t)
   if (Math.abs(active.playbackRate - rate) > 0.0001) active.playbackRate = rate
 }
 let skipping = pref('skipToVisual', false),
@@ -65,7 +62,9 @@ skip.onchange = () => {
 }
 const ui = { mode: () => {}, tick: () => {}, compare: () => {}, follow: () => {} }
 export const onPlayer = (hooks) => Object.assign(ui, hooks)
-export const time = () => active.currentTime || 0
+export const mediaTime = (t, mix = isMix()) => (mix ? remap(lecture?.sync, t) : t)
+export const time = () =>
+  isMix() ? remap(lecture?.sync, active.currentTime || 0, true) : active.currentTime || 0
 export const playing = () => !active.paused
 export const isMix = () => active === videos.mix
 export const getCurrent = () => current
@@ -196,7 +195,7 @@ function activate(key, at, resume) {
     active.pause()
     active = next
   }
-  active.currentTime = clamp(at, 0, lecture.duration)
+  active.currentTime = mediaTime(clamp(at, 0, lecture.duration))
   active.playbackRate = speed
   if (!resume) active.pause()
   mode()
@@ -241,7 +240,7 @@ export function seek(t, resume = playing()) {
     activate(preferred, t, resume)
   } else {
     if (!resume) pause()
-    active.currentTime = t
+    active.currentTime = mediaTime(t)
     if (resume && active.paused) play()
     tick(true)
   }
@@ -312,7 +311,7 @@ function caption(t, r) {
   } else {
     const words = (changed ? r.text : r.original).split(/\s+/)
     const n = Math.ceil(words.length / 10)
-    const d = changed ? r.audio.spoken : r.end - r.start
+    const d = changed ? (r.speechEnd ?? r.start + r.audio.spoken) - r.start : r.end - r.start
     const index = Math.floor(((t - r.start) * n) / d)
     text = words
       .slice(Math.round((index * words.length) / n), Math.round(((index + 1) * words.length) / n))
@@ -333,8 +332,10 @@ function describe(r) {
     (time() < lecture.summary.settings.start || time() >= lecture.summary.settings.stop)
   )
     now.innerHTML = icon('mic') + ' Original audio · Outside the sample'
-  else if (enabled) now.innerHTML = '<span class="cue"></span>Green marks show where Clarity steps in.'
-  else now.textContent = lecture.selected ? 'Original audio throughout this mix.' : 'Original recording'
+  else if (enabled)
+    now.innerHTML = '<span class="cue"></span>Green marks show where Clarity steps in.'
+  else
+    now.textContent = lecture.selected ? 'Original audio throughout this mix.' : 'Original recording'
   $('compare').hidden = !r || !(r.status === 'changed' || flagged(r))
 }
 function tick(force = false) {
@@ -388,7 +389,7 @@ function loop(t) {
   if (t - lastPaint > 45 || replay) {
     lastPaint = t
     tick()
-  } else if (voiceSpeed !== 1) syncMixRate()
+  }
   if (!active.paused) anim = requestAnimationFrame(loop)
 }
 let bg = null
@@ -418,7 +419,8 @@ function draw(resize = false) {
         Math.ceil(((i + 1) * values.length) / nbars),
       )
       const level = values.length
-        ? Math.max(0, ...range) * 0.006 + (range.reduce((sum, n) => sum + n, 0) * 0.004) / range.length
+        ? Math.max(0, ...range) * 0.006 +
+          (range.reduce((sum, n) => sum + n, 0) * 0.004) / range.length
         : 0.15
       const size = Math.max(2, level * (h - 8))
       bars.rect(x, (h - size) / 2, 1.85, size)
@@ -519,13 +521,6 @@ $('mute').onclick = () => {
   } else mute = !mute
   volume()
   remember('muted', mute)
-}
-export function setVoiceSpeed(rate) {
-  if (!voiceRates.includes(rate)) return
-  voiceSpeed = rate
-  remember('voiceSpeed', rate)
-  syncMixRate()
-  ui.speedChanged?.()
 }
 $('speed').onchange = () => {
   speed = Number($('speed').value)

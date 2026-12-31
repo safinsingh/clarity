@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import pronunciation
+from . import pace, pronunciation
 from .common import read, write
 from .mix import RATE, decode, samples, space_beats
 from .phrases import _groups, phrases
@@ -64,14 +64,17 @@ def spoken_cues(folder, row, profile_id):
     x, marks, trim = decoded
     insertions = []
     room = samples(row["end"]) - samples(row["start"])
-    space_beats(x, marks, room, profile_id, insertions)
+    space_beats(x, marks, room - spec.get("saved_samples", 0), profile_id, insertions)
     align = info["alignment"]
-    end = min(row["end"], row["start"] + spec["spoken"])
+    # Review and playback use lecture coordinates. Downloads use the actual media clock.
+    span = pace.source_span(row)
+    scale = span / spec["spoken"]
+    end = min(row["end"], row["start"] + span)
 
     def translate(t):
         pos = max(0, samples(t) - trim)
         pos += sum(count for at, count in insertions if at <= pos)
-        return min(end, row["start"] + pos / (RATE * spec["tempo"]))
+        return min(end, row["start"] + scale * pos / (RATE * spec["tempo"]))
 
     raw = "".join(align["characters"])
     starts, ends = align["character_start_times_seconds"], align["character_end_times_seconds"]
@@ -116,6 +119,7 @@ def webvtt(rows):
             f"{total // 3600000:02d}:{total // 60000 % 60:02d}:{total // 1000 % 60:02d}.{total % 1000:03d}"
         )
 
+    clock = pace.Clock(rows)
     lines = ["WEBVTT", ""]
     for row in rows:
         cues = row.get("spokenCues") if row["status"] == "changed" else row.get("cues")
@@ -131,5 +135,11 @@ def webvtt(rows):
                 .replace(">", "&gt;")
                 .replace("\n", " ")
             )
-            lines.extend([f"{timestamp(cue['start'])} --> {timestamp(cue['end'])}", text, ""])
+            lines.extend(
+                [
+                    f"{timestamp(clock.media(cue['start']))} --> {timestamp(clock.media(cue['end']))}",
+                    text,
+                    "",
+                ]
+            )
     return "\n".join(lines)

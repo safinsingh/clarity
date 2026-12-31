@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   crossedSkip,
   mixRate,
+  remap,
   safeSkipPoints,
   previewEdit,
   parseTime,
@@ -18,15 +19,36 @@ const changed = { status: 'changed', start: 10, end: 25, audio: { spoken: 10 }, 
 const other = { status: 'kept', start: 26, end: 32, id: 1 }
 const lecture = { rows: [changed, other], cuts: [{ time: 25.1 }], duration: 60, video: true }
 
-test('Clarity speed covers each full clarified clip, including its quiet tail', () => {
-  assert.equal(mixRate(1.5, 1.2, null, 0), 1.5)
-  assert.equal(mixRate(1.5, 1.25, changed, 10), 1.875)
-  assert.equal(mixRate(1.25, 0.8, changed, 19.9), 1)
-  assert.equal(mixRate(1.5, 1.25, changed, 20), 1.875)
-  assert.equal(mixRate(1.5, 1.25, changed, 25), 1.5)
-  assert.equal(mixRate(1.5, 1.25, { ...changed, start: 30, end: 40 }, 35), 1.875)
-  assert.equal(mixRate(1.5, 1.25, changed, 26), 1.5)
-  assert.equal(mixRate(1.5, 1.25, other, 29), 1.5)
+test('mapped presentation keeps the original scrubber and all pauses reversible', () => {
+  const sync = [
+    [2, 2],
+    [12, 10],
+    [14, 12],
+    [18, 15.5],
+    [18, 15.5],
+    [23, 20],
+  ]
+  assert.equal(remap(sync, 1), 1)
+  assert.equal(remap(sync, 7), 6)
+  assert.equal(remap(sync, 13.7), 11.7)
+  assert.equal(remap(sync, 18), 15.5)
+  assert.equal(remap(sync, 25), 22)
+  assert.equal(remap(undefined, 3.1, true), 3.1)
+  for (let i = 0; i <= 275; i++) {
+    const t = i / 10
+    assert.ok(Math.abs(remap(sync, remap(sync, t), true) - t) < 1e-9)
+  }
+})
+
+test('only legacy edits get a rate correction and only during the actual speech', () => {
+  const row = { ...changed, legacyRate: 1.2, speechEnd: 20 }
+  assert.equal(mixRate(1.5, row, 9.9), 1.5)
+  assert.equal(mixRate(1.25, row, 10), 1.5)
+  assert.equal(mixRate(1.25, row, 19.9), 1.5)
+  assert.equal(mixRate(1.5, row, 20), 1.5)
+  assert.equal(mixRate(1.5, changed, 10), 1.5)
+  assert.equal(mixRate(1.5, other, 29), 1.5)
+  assert.equal(mixRate(1.5, null, 0), 1.5)
 })
 
 test('preview the current approved edit, then the next or last available one', () => {
@@ -108,6 +130,7 @@ test('multiple highlights merge overlaps and touching ranges only', () => {
 
 test('saved full versions match conservative defaults but never a range or failed job', () => {
   const current = {
+    paceRevision: 1,
     terminologyRevision: 1,
     settings: {
       profile: 'wright',
@@ -120,6 +143,7 @@ test('saved full versions match conservative defaults but never a range or faile
   }
   const opts = { ...current.settings, frequency: 30, depth: 50 }
   assert.equal(matchesMix(current, opts), true)
+  assert.equal(matchesMix({ ...current, paceRevision: undefined }, opts), false)
   assert.equal(matchesMix({ settings: { ...opts, expressive: false } }, opts), false)
   assert.equal(matchesMix({ ...current, warnings: 1 }, opts), false)
   assert.equal(matchesMix({ settings: { ...opts, parent: '123' } }, opts), false)
@@ -180,7 +204,10 @@ test('rebuilds a 70/70 phrase preset once and keeps the scene version distinct',
   const settings = { depth: 70, frequency: 70, manual: false, expressive: true }
   assert.equal(matchesMix({ settings }, settings), false)
   assert.equal(matchesMix({ settings, sceneRevision: 1 }, settings), false)
-  assert.equal(matchesMix({ settings, sceneRevision: 1, terminologyRevision: 1 }, settings), true)
+  assert.equal(
+    matchesMix({ settings, sceneRevision: 1, paceRevision: 1, terminologyRevision: 1 }, settings),
+    true,
+  )
   const manual = { ...settings, manual: true }
   assert.equal(matchesMix({ settings: manual }, manual), true)
   assert.equal(depthLabel(65), 'Scene rewrite')
@@ -219,6 +246,7 @@ test('changing or restoring style directions selects only the right mix', () => 
   const saved = {
     settings: { ...settings, expressive: true },
     sceneRevision: 1,
+    paceRevision: 1,
     terminologyRevision: 1,
   }
   const changed = {
@@ -244,7 +272,7 @@ test('changing or restoring style directions selects only the right mix', () => 
 
 test('saved narration matches the selected models and skips legacy experiments', () => {
   const settings = { manual: false, frequency: 70, depth: 50 }
-  const v = { settings: { ...settings, expressive: true }, terminologyRevision: 1 }
+  const v = { settings: { ...settings, expressive: true }, paceRevision: 1, terminologyRevision: 1 }
   const custom = { ...settings, model_config_id: 'a1b2c3' }
   assert.equal(matchesMix(v, settings), true)
   assert.equal(matchesMix(v, { ...settings, model_config_id: '' }), true)
