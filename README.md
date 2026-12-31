@@ -2,21 +2,21 @@
 
 <p align="center"><strong>For the part of the lecture you’ve already rewound three times.</strong></p>
 
-Clarity gives you a second way to hear an explanation. It rephrases the tricky parts in a teaching style and voice you choose, keeping the narration in sync with the slides. Press <kbd>A</kbd> to hear the lecturer again without losing your place.
+Clarity rephrases tricky passages in a teaching style and voice you choose. The new explanation plays over the same video, in sync with the slides. Then your lecturer picks up again.
 
-<p align="center"><strong>Unmute the one-minute demo</strong> to hear the same idea explained two ways.</p>
+<p align="center"><strong>Unmute the 90-second demo</strong> to hear the same idea explained two ways.</p>
 
-https://github.com/user-attachments/assets/a0fe9c19-2ecb-4591-be10-96b2748ffae5
+https://github.com/user-attachments/assets/e8c70203-ad4c-4039-a33e-2fef0b06f883
 
 <p align="center">
-  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/clarity.mp4">Save demo</a> ·
-  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4">Try this lesson</a> ·
+  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/clarity.mp4">Download demo</a> ·
+  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4">Try the 40-second lesson</a> ·
   <a href="docs/demo/README.md">Transcript</a>
 </p>
 
 ## Get started
 
-Install [uv](https://docs.astral.sh/uv/) and [FFmpeg](https://ffmpeg.org/). In a terminal, download Clarity and create your settings file.
+Install [uv](https://docs.astral.sh/uv/) and [FFmpeg](https://ffmpeg.org/), then run these commands in a terminal.
 
 ```sh
 git clone https://github.com/safinsingh/clarity.git
@@ -24,7 +24,7 @@ cd clarity
 cp .env.example .env.local
 ```
 
-In `.env.local`, add your ElevenLabs API key and a key for OpenAI or Anthropic. If you add both language providers, Claude can take over when OpenAI credits run out. Then start Clarity.
+Open `.env.local` and add your **ElevenLabs** API key and a key for **OpenAI** or **Anthropic**. If you add both language providers, Claude can take over when OpenAI credits run out. Save the file and start Clarity.
 
 ```sh
 uv run --frozen python -m clarity
@@ -32,16 +32,16 @@ uv run --frozen python -m clarity
 
 ## Your first listen
 
-1. Open [Clarity](http://127.0.0.1:8765/). In **New lecture**, paste a YouTube link or choose **Local file**.
-2. Pick a **teaching style** and a **voice**. The demo uses the **John Wright** style with **Alice** as narrator. Try **Preview**, then click **Prepare lecture**.
-3. Look for the green marks. Pick a passage and click **Compare** to read and play both versions. Press <kbd>T</kbd> to show or hide the transcript.
+1. Open [Clarity](http://127.0.0.1:8765/) and click **New lecture**. Paste a YouTube link or choose **Local file**. To follow along, use the [satellite lesson](https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4).
+2. Pick a **teaching style** and **voice**. The demo uses the **John Wright** style with **Alice**. Click **Preview** to hear the voice, then **Prepare lecture**.
+3. Press play. Green marks show where Clarity steps in. Want the lecturer’s exact words? Click **Hear original** in the transcript. When the replay ends, you’re right back where you left off.
 
 ![Clarity playing the satellite lesson at 0:06. The green passage on the timeline matches the new wording in the transcript, with buttons to hear the original or compare versions.](docs/demo/player.jpg)
 
 <details>
 <summary><strong>Only need help with one passage?</strong></summary>
 
-Under **Preferences → Apply to**, choose **Only sections I highlight**. Click **Prepare for highlights**, then drag across the waveform or select transcript lines. Click **Generate Clarification** to hear your selection.
+By default, Clarity looks for complete thoughts between pauses and slide changes. To choose a passage yourself, go to **Preferences → Apply to** and select **Only sections I highlight**. Click **Prepare for highlights**, then drag across the waveform or select transcript lines. Click **Generate Clarification** to hear your selection.
 
 </details>
 
