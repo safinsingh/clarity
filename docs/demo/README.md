@@ -52,6 +52,8 @@ Clarity. Hear the idea. [github.com/safinsingh/clarity](https://github.com/safin
 
 ## Watch the original 40-second lesson
 
+Unmute the player to hear the full explanation before Clarity edits it.
+
 https://github.com/user-attachments/assets/5fe03aa8-cbef-4bca-bdbd-4e8e5f1f3600
 
 ## About the recording
