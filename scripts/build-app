@@ -1,0 +1,17 @@
+#!/bin/zsh -f
+set -eu
+cd -- "${0:A:h:h}"
+umask 077
+build="$PWD/.clarity/build"
+contents="$PWD/Clarity.app/Contents"
+mkdir -p "$contents/MacOS" "$contents/Resources" "$build/modules" "$build/Clarity.iconset"
+swiftc -swift-version 5 -parse-as-library -module-cache-path "$build/modules" -O scripts/launcher.swift -o "$build/Clarity"
+swiftc -module-cache-path "$build/modules" scripts/icon.swift -o "$build/icon"
+"$build/icon" "$build/Clarity.iconset"
+iconutil -c icns "$build/Clarity.iconset" -o "$contents/Resources/Clarity.icns"
+cp scripts/Info.plist "$contents/Info.plist"
+install -m 700 "$build/Clarity" "$contents/MacOS/Clarity"
+plutil -lint "$contents/Info.plist"
+codesign --force --sign - "$PWD/Clarity.app"
+codesign --verify --strict "$PWD/Clarity.app"
+print "Clarity.app is ready."

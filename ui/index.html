@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Clarity</title>
+    <link rel="icon" href="/assets/brand.svg" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <script type="module" src="/assets/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="#library"
+          ><img src="/assets/brand.svg" width="33" height="33" alt="" />Clarity</a
+        >
+        <a class="library-link" href="#library"><i data-icon="library"></i> Library</a>
+        <a class="developers-link" href="/developers"><i data-icon="code"></i> Developers</a>
+        <div class="grow"></div>
+        <button
+          id="help"
+          class="iconbtn"
+          aria-label="Keyboard shortcuts"
+          title="Keyboard shortcuts  (?)"
+        >
+          <i data-icon="keys"></i>
+        </button>
+        <button id="add" class="primary" aria-label="New lecture" title="New lecture">
+          <i data-icon="plus"></i><span>New lecture</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="activity" aria-live="polite" hidden>
+        <div class="activity-info">
+          <span id="job-icon"></span>
+          <div><strong id="job-label"></strong><span id="job-detail"></span></div>
+        </div>
+        <div class="activity-actions">
+          <progress id="progress" max="1"></progress><span id="percent"></span>
+          <button id="job-action" class="plain"></button
+          ><button id="dismiss-job" class="iconbtn" aria-label="Dismiss">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+      </section>
+      <section id="library" hidden>
+        <div class="lib-title">
+          <div>
+            <h1>Lecture library</h1>
+            <p id="lib-caption"></p>
+          </div>
+        </div>
+        <div id="shelf"></div>
+        <div id="blank" hidden>
+          <img src="/assets/brand.svg" width="46" height="46" alt="" />
+          <h2>Keep the lecture. Clarify the hard parts.</h2>
+          <p>
+            Add a recording to listen with fewer tangents and false starts. Switch back to the
+            lecturer at any time.
+          </p>
+          <button class="primary" id="first-add">
+            <i data-icon="plus"></i>Add your first lecture
+          </button>
+        </div>
+        <footer class="usage">
+          <span><i data-icon="laptop"></i> Library stored locally</span>
+          <span id="spending"></span>
+        </footer>
+      </section>
+      <section id="watch" hidden>
+        <div class="page-title">
+          <div class="heading">
+            <div id="eyebrow"></div>
+            <h1 id="title"></h1>
+          </div>
+          <div class="title-actions">
+            <button
+              id="select-range"
+              class="outline"
+              aria-label="Highlight range"
+              aria-pressed="false"
+              title="Highlight a range to clarify (H)"
+            >
+              <i data-icon="highlight"></i><span>Highlight range</span>
+            </button>
+            <button id="settings" class="outline">
+              <i data-icon="sliders"></i><span id="voice-summary">Narration</span
+              ><i data-icon="down"></i>
+            </button>
+            <button
+              id="transcript-toggle"
+              class="iconbtn outline"
+              aria-label="Hide transcript"
+              title="Hide transcript (T)"
+              aria-expanded="true"
+              aria-controls="sidebar"
+            >
+              <i data-icon="panel"></i>
+            </button>
+            <button
+              id="download"
+              class="iconbtn outline"
+              title="Download"
+              aria-label="Download video or captions"
+            >
+              <i data-icon="download"></i>
+            </button>
+          </div>
+        </div>
+        <div class="workspace">
+          <div class="viewer">
+            <div id="player-wrap">
+              <div id="player">
+                <div id="media">
+                  <video id="original" playsinline preload="metadata" disablepictureinpicture></video>
+                  <video id="mix" playsinline preload="auto" disablepictureinpicture></video>
+                  <div id="audio-view" hidden>
+                    <img src="/assets/brand.svg" width="64" height="64" alt="" /><span
+                      >Audio lecture</span
+                    >
+                  </div>
+                  <button id="screen" aria-label="Toggle playback">
+                    <span><i data-icon="play"></i></span>
+                  </button>
+                  <div id="mode-note" hidden></div>
+                  <div id="subtitles" hidden></div>
+                </div>
+                <div id="controls">
+                  <div id="rail">
+                    <canvas id="wave" aria-hidden="true"></canvas>
+                    <div id="bands" aria-hidden="true"></div>
+                    <input
+                      type="range"
+                      id="scrub"
+                      min="0"
+                      max="1"
+                      step=".01"
+                      value="0"
+                      aria-label="Lecture position"
+                    />
+                    <div id="draw-range" hidden aria-hidden="true"></div>
+                    <div id="tip" hidden></div>
+                  </div>
+                  <div class="button-row">
+                    <button
+                      class="iconbtn"
+                      id="play"
+                      aria-label="Play"
+                      title="Play or pause  (Space)"
+                    >
+                      <i data-icon="play"></i>
+                    </button>
+                    <button
+                      class="iconbtn"
+                      id="back"
+                      aria-label="Back 10 seconds"
+                      title="Back 10 seconds  (J)"
+                    >
+                      <i data-icon="back"></i>
+                    </button>
+                    <button
+                      class="iconbtn"
+                      id="forward"
+                      aria-label="Forward 10 seconds"
+                      title="Forward 10 seconds  (L)"
+                    >
+                      <i data-icon="forward"></i>
+                    </button>
+                    <div id="clock">
+                      <span id="time">0:00</span
+                      ><span class="dur"> / <span id="duration"></span></span>
+                    </div>
+                    <div class="grow"></div>
+                    <div class="volume">
+                      <button class="iconbtn" id="mute" aria-label="Mute" title="Mute  (M)">
+                        <i data-icon="sound"></i></button
+                      ><input
+                        type="range"
+                        id="volume"
+                        min="0"
+                        max="1"
+                        step=".02"
+                        value="1"
+                        aria-label="Volume"
+                      />
+                    </div>
+                    <select id="speed" aria-label="Playback speed" title="Playback speed">
+                      <option value=".5">0.5×</option>
+                      <option value=".75">0.75×</option>
+                      <option value="1" selected>1×</option>
+                      <option value="1.1">1.1×</option>
+                      <option value="1.25">1.25×</option>
+                      <option value="1.5">1.5×</option>
+                      <option value="1.75">1.75×</option>
+                      <option value="2">2×</option>
+                      <option value="2.5">2.5×</option>
+                    </select>
+                    <button
+                      class="iconbtn"
+                      id="captions"
+                      aria-pressed="false"
+                      aria-label="Captions"
+                      title="Captions  (C)"
+                    >
+                      <i data-icon="cc"></i>
+                    </button>
+                    <button
+                      class="iconbtn"
+                      id="fullscreen"
+                      aria-label="Full screen"
+                      title="Full screen  (F)"
+                    >
+                      <i data-icon="expand"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="transport">
+                <div class="switch" role="group" aria-label="Audio track">
+                  <button id="track-original" aria-pressed="false" title="Original audio  (A)">
+                    Original
+                  </button>
+                  <button id="track-mix" aria-pressed="true" title="Clarity audio  (A)">
+                    <i data-icon="wave"></i> Clarity
+                  </button>
+                </div>
+                <button
+                  class="quiet"
+                  id="replay"
+                  title="Replay this thought in the lecturer’s voice  (R)"
+                >
+                  <i data-icon="repeat"></i><span>Replay original</span>
+                </button>
+                <button class="quiet" id="next" title="Jump to next change  (N)">
+                  <i data-icon="next"></i><span>Next change</span>
+                </button>
+              </div>
+            </div>
+            <section id="range-editor" aria-label="Highlight ranges" hidden>
+              <div class="range-head">
+                <strong><i data-icon="highlight"></i> Highlights</strong>
+                <div id="range-chips"></div>
+                <button id="range-add" class="plain" title="Add another highlight">
+                  <i data-icon="plus"></i>Add range
+                </button>
+                <button
+                  id="range-close"
+                  class="iconbtn"
+                  aria-label="Cancel highlighting"
+                  title="Cancel highlighting (Esc)"
+                >
+                  <i data-icon="close"></i>
+                </button>
+              </div>
+              <div class="range-times">
+                <div class="range-fields">
+                  <label
+                    >From
+                    <input
+                      id="in-point"
+                      autocomplete="off"
+                      spellcheck="false"
+                      aria-label="Highlight start"
+                  /></label>
+                  <button
+                    id="at-in"
+                    class="iconbtn"
+                    title="Set start to playhead (I)"
+                    aria-label="Set start to playhead"
+                  >
+                    <i data-icon="start"></i>
+                  </button>
+                  <label
+                    >To
+                    <input
+                      id="out-point"
+                      autocomplete="off"
+                      spellcheck="false"
+                      aria-label="Highlight end"
+                  /></label>
+                  <button
+                    id="at-out"
+                    class="iconbtn"
+                    title="Set end to playhead (O)"
+                    aria-label="Set end to playhead"
+                  >
+                    <i data-icon="end"></i>
+                  </button>
+                </div>
+                <div class="range-tools">
+                  <button
+                    id="snap"
+                    class="plain"
+                    title="Align the highlight to the first and last overlapping phrases"
+                  >
+                    Snap to phrases
+                  </button>
+                  <button
+                    id="whole-slide"
+                    type="button"
+                    class="plain"
+                    title="Select the slide at the start of this highlight"
+                  >
+                    Whole slide
+                  </button>
+                  <button id="hear-range" class="quiet" aria-label="Preview highlight">
+                    <i data-icon="play"></i>Preview
+                  </button>
+                </div>
+              </div>
+              <details id="range-options">
+                <summary>
+                  <i data-icon="sliders"></i><span id="range-settings-summary"></span>
+                </summary>
+                <div class="adjustments" id="local-sliders"></div>
+              </details>
+              <div id="range-message" role="alert" hidden></div>
+              <div class="range-bottom">
+                <p>
+                  Drag across the waveform or select transcript lines. Only complete thoughts inside a
+                  highlight can change.
+                </p>
+                <button id="generate" class="primary">
+                  <i data-icon="wave"></i>Generate Clarification
+                </button>
+              </div>
+            </section>
+            <div id="now">
+              <div id="now-text"></div>
+              <button id="compare" class="plain"><i data-icon="split"></i>Compare</button>
+              <label class="toggle" id="skip-control"
+                ><input
+                  type="checkbox"
+                  role="switch"
+                  id="skip-visual"
+                  aria-label="Auto-skip to next visual change"
+                /><span class="knob"></span>Auto-skip</label
+              >
+            </div>
+          </div>
+          <aside id="sidebar" aria-label="Lecture transcript and slides">
+            <div class="panel-top">
+              <div class="panel-title">
+                <h2>Transcript</h2>
+                <span id="match-count"></span>
+                <div class="grow"></div>
+                <button
+                  id="follow"
+                  title="Follow playback"
+                  aria-label="Follow playback"
+                  aria-pressed="true"
+                  class="iconbtn"
+                >
+                  <i data-icon="target"></i>
+                </button>
+                <button
+                  id="find"
+                  title="Search transcript  (/)"
+                  aria-label="Search transcript"
+                  class="iconbtn"
+                >
+                  <i data-icon="search"></i>
+                </button>
+              </div>
+              <div id="findbox" hidden>
+                <i data-icon="search"></i
+                ><input
+                  type="search"
+                  id="query"
+                  placeholder="Find a term or phrase"
+                  aria-label="Search lecture"
+                /><button id="clear" class="iconbtn" aria-label="Close search">
+                  <i data-icon="close"></i>
+                </button>
+              </div>
+              <nav aria-label="Filter transcript">
+                <button data-filter="all" aria-pressed="true">All</button>
+                <button data-filter="changes" aria-pressed="false">
+                  Changes <span id="changes-count"></span>
+                </button>
+                <button data-filter="slides" aria-pressed="false">Slides</button>
+                <button data-filter="notes" aria-pressed="false" hidden>Notes</button>
+              </nav>
+            </div>
+            <div id="rows" tabindex="0"></div>
+            <div id="undo-section" hidden>
+              <button id="undo-range" class="plain">
+                <i data-icon="repeat"></i>Return to previous mix
+              </button>
+            </div>
+            <button id="jump" class="primary" hidden>
+              <i data-icon="target"></i>Back to playback
+            </button>
+          </aside>
+        </div>
+      </section>
+      <div id="loading" role="status">Opening your library…</div>
+    </main>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="dialog-head">
+        <h2 id="modal-title"></h2>
+        <button id="close" class="iconbtn" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+  </body>
+</html>

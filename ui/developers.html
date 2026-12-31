@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Developers · Clarity</title>
+    <link rel="icon" href="/assets/brand.svg" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/assets/developers.css" />
+    <script type="module" src="/assets/developers.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="/#library"
+          ><img src="/assets/brand.svg" width="33" height="33" alt="" />Clarity</a
+        >
+        <a class="library-link" href="/#library"><i data-icon="library"></i>Library</a>
+        <a class="developers-link" href="/developers" aria-current="page"
+          ><i data-icon="code"></i>Developers</a
+        >
+      </div>
+    </header>
+    <main>
+      <form id="configuration" class="panel" hidden>
+        <div class="heading-bar">
+          <h1>Models for new mixes</h1>
+          <div class="tools">
+            <button class="quiet" type="button" id="reset">Reset to defaults</button>
+            <button class="outline" id="save" disabled>Save changes</button>
+          </div>
+        </div>
+        <div class="config-head" aria-hidden="true">
+          <span>Function</span><span>Current model</span><span>Reasoning</span
+          ><span class="suggestion">Recommended</span>
+        </div>
+        <div id="routes"></div>
+        <div class="config-actions">
+          <p id="saved" role="status"></p>
+          <button type="button" id="apply" class="primary" hidden>Apply recommendations</button>
+        </div>
+      </form>
+      <p class="error" id="error" role="alert" hidden></p>
+      <div class="heading-bar section-heading">
+        <h2>Model benchmark</h2>
+        <div class="tools">
+          <select id="history" aria-label="Saved benchmarks" hidden></select>
+          <button id="new" class="outline" hidden>New benchmark</button>
+        </div>
+      </div>
+      <section class="panel" id="empty" hidden>
+        <h3>Start with a transcript</h3>
+        <p>
+          Add a lecture and choose the transcript option under Preferences to prepare it for
+          evaluation.
+        </p>
+        <a href="/#library" class="btn primary">Open library</a>
+      </section>
+      <section id="running" class="panel" hidden aria-live="polite">
+        <div class="heading-bar">
+          <div>
+            <h3 id="step"></h3>
+            <p id="detail"></p>
+          </div>
+          <button id="cancel" class="outline">Stop</button>
+        </div>
+        <progress id="progress" max="1"></progress>
+      </section>
+      <form id="setup" class="panel" hidden>
+        <div class="inputs">
+          <label>Lecture<select id="source"></select></label>
+          <label>Start<input id="start" value="0:00" required /></label>
+          <label>End<input id="stop" required /></label>
+          <button id="preview" type="button" class="outline">Play clip</button>
+        </div>
+        <p class="hint" id="duration"></p>
+        <div class="heading-bar split">
+          <h3>Models to compare</h3>
+          <button type="button" id="add-model" class="plain">
+            <i data-icon="plus"></i>Add model
+          </button>
+        </div>
+        <div id="model-list"></div>
+        <div class="actions">
+          <div>
+            <label class="threshold"
+              >Minimum score<input
+                type="number"
+                id="minimum"
+                value="90"
+                min="0"
+                max="100"
+                required
+              />%</label
+            >
+            <p id="allowance" class="hint"></p>
+          </div>
+          <button id="run" type="submit" class="primary">Run benchmark</button>
+        </div>
+      </form>
+      <section id="report" class="panel" hidden>
+        <div class="heading-bar">
+          <div>
+            <h3 id="result-title"></h3>
+            <p id="range"></p>
+          </div>
+          <label class="threshold"
+            >Minimum score<input id="threshold" type="number" min="0" max="100" required />%</label
+          >
+        </div>
+        <p class="hint" id="warnings" hidden></p>
+        <div id="projection" hidden>
+          <div class="forecast">
+            <label
+              >Lecture length
+              <input
+                id="minutes"
+                type="number"
+                min="0.01"
+                step="any"
+                required
+                aria-label="Lecture length in minutes"
+              />
+              min</label
+            >
+            <span><span>Current</span> <strong id="current-price"></strong></span>
+            <span>Suggested <strong id="suggested-price"></strong></span>
+            <span id="savings"></span>
+          </div>
+          <details id="usage">
+            <summary>Function split and costs</summary>
+            <p class="hint" id="usage-source"></p>
+            <div class="scroll">
+              <table
+                id="usage-table"
+                aria-label="Model calls, input and output tokens, and projected costs by function"
+              >
+                <thead>
+                  <tr>
+                    <th>Function</th>
+                    <th>Calls</th>
+                    <th>Input tokens</th>
+                    <th>Output tokens</th>
+                    <th>Current</th>
+                    <th>Suggested</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p id="usage-note" class="hint"></p>
+            <button class="plain" type="button" id="restore-usage">Reset estimates</button>
+          </details>
+        </div>
+        <p id="no-profile" class="hint" hidden>
+          Prepare a full mix to see a lecture cost estimate. Recommendations here use clip costs.
+        </p>
+        <div class="scroll">
+          <table id="matrix" aria-label="Scores and estimated costs by function"></table>
+        </div>
+        <p id="total-note" class="hint" hidden>
+          Lecture totals use each column’s model for all active, configurable functions and include
+          fixed stages.
+        </p>
+        <div class="heading-bar below-matrix">
+          <p class="hint">
+            <span class="score perfect">100%</span> Perfect
+            <span class="score highest">Top</span> Best below 100%
+            <span class="pick"><i data-icon="check"></i> Suggested</span>
+            <span>Costs under scores cover the clip.</span>
+          </p>
+          <div class="tools">
+            <button class="plain" id="duplicate">Edit setup</button>
+            <a id="export" class="plain" download="clarity-benchmark.json">Save JSON</a>
+          </div>
+        </div>
+        <details id="inspect" class="split">
+          <summary>Review examples</summary>
+          <div class="heading-bar examples">
+            <select id="task" aria-label="Function"></select>
+            <select id="point" aria-label="Test case"></select>
+            <button id="original" class="outline">Play source</button>
+          </div>
+          <p id="explanation"></p>
+          <div id="errors"></div>
+          <div id="evidence" hidden>
+            <div id="source-text"></div>
+            <div id="voice-options" hidden>
+              <label>Preview voice<select id="voice"></select></label>
+              <p class="hint">
+                Play uses ElevenLabs credits. Use a custom voice only with permission. Your ratings
+                update scores for identical readings.
+              </p>
+            </div>
+            <div id="reference"></div>
+            <div id="comparisons"></div>
+          </div>
+        </details>
+        <details id="method" class="split">
+          <summary>How scoring works</summary>
+          <p>
+            Each model gets the same clip and the same reference analysis. A score reflects agreement
+            with the reference or a reviewer’s verdict. The reference can be wrong.
+          </p>
+          <p>
+            Recommendations require two examples, two distinct corrections for terminology or two
+            pairs for verification. Accepting a changed claim rules out a verifier. Adjusting the
+            threshold uses saved results.
+          </p>
+          <p>
+            For a measured mix, Clarity compares qualifying models at the same input and output
+            volumes. Ties favor accuracy, then lower clip cost. Unused functions keep their settings.
+            Select any function for examples and reasons.
+          </p>
+          <p id="counts"></p>
+          <p id="cost-note"></p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

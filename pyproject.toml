@@ -1,0 +1,22 @@
+[project]
+name = "clarity-lectures"
+version = "0.1.0"
+description = "A private, synchronized alternative audio track for lectures"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi>=0.118",
+  "uvicorn>=0.34",
+  "httpx>=0.28",
+  "python-dotenv>=1.1",
+  "numpy>=2.2",
+  "yt-dlp>=2026.1",
+]
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.14"]
+[tool.ruff]
+line-length = 108
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

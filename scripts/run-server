@@ -1,0 +1,23 @@
+#!/bin/zsh -f
+set -eu
+cd -- "${0:A:h:h}"
+umask 077
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+export UV_CACHE_DIR="$PWD/.clarity/uv-cache"
+for dependency in ffmpeg ffprobe; do
+  if ! command -v "$dependency" >/dev/null; then
+    print -u2 "Missing $dependency. Install FFmpeg before opening Clarity."
+    exit 1
+  fi
+done
+if [[ ! -x .venv/bin/python ]] || ! .venv/bin/python -c 'import fastapi,uvicorn,httpx,numpy,dotenv,yt_dlp' >/dev/null 2>&1; then
+  if ! command -v uv >/dev/null; then
+    print -u2 "Install uv to set up the Python environment."
+    exit 1
+  fi
+  uv sync --frozen --python 3.13
+fi
+if [[ "${1:-}" == --check ]]; then
+  exec .venv/bin/python -c 'from clarity.web import app; print(app.title, "is ready")'
+fi
+exec .venv/bin/python -m clarity
