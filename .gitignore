@@ -27,6 +27,5 @@ __pycache__/
 *.aac
 *.flac
 
-# Only the two public, synthetic examples belong in version control.
-!/docs/demo/clarity.mp4
+# Allow only the synthetic sample lecture.
 !/docs/demo/Why Satellites Stay in Orbit.mp4

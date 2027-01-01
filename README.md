@@ -1,22 +1,27 @@
-<h1 align="center"><img src="ui/brand.svg" alt="" width="36" height="36" align="absmiddle"> Clarity</h1>
+<h1><img src="ui/brand.svg" alt="" width="32" height="32" align="absmiddle"> Clarity</h1>
 
-<p align="center"><strong>For the part of the lecture you’ve already rewound three times.</strong></p>
+Clarity rewords selected explanations in a recorded lecture and plays the new narration over the same video. Everywhere else, you hear the original lecturer.
 
-Clarity rephrases tricky passages in a teaching style and voice you choose. The new explanation plays over the same video, in sync with the slides. Then your lecturer picks up again.
+## Features
 
-<p align="center"><strong>Unmute the 90-second demo</strong> to hear the same idea explained two ways.</p>
+- **Highlight a passage** on the waveform or in the transcript, try the first five minutes, or process a full lecture.
+- **Overlay frequency** controls how often Clarity replaces the lecturer’s audio. **Rewrite depth** controls how much the wording changes.
+- **Teaching style** shapes phrasing, pacing, and emphasis. Edit the John Wright, Josh Hug, or Chris Fletcher presets and choose an ElevenLabs voice separately.
+- **Slide changes and pauses** guide where each edit starts and ends. If the new narration won’t fit, Clarity keeps the original audio.
+- **Technical terms** are checked against repeated phrases and available slide text for spelling and pronunciation.
+- **Switch audio tracks** at any point. In the searchable transcript, compare both wordings or replay the original passage without losing your place.
+- **Export the lecture** as an MP4 with matching WebVTT captions.
 
-https://github.com/user-attachments/assets/e8c70203-ad4c-4039-a33e-2fef0b06f883
+<details>
+<summary>Player screenshot</summary>
 
-<p align="center">
-  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/clarity.mp4">Save demo</a> ·
-  <a href="https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4">Try the lesson</a> ·
-  <a href="docs/demo/README.md">Transcript</a>
-</p>
+![The green section from 0:04 to 0:18 marks the only rewritten passage. The transcript shows its new wording alongside Hear original and Compare controls.](docs/demo/player.jpg)
+
+</details>
 
 ## Get started
 
-Install [uv](https://docs.astral.sh/uv/) and [FFmpeg](https://ffmpeg.org/), then run these commands in a terminal.
+Install [uv](https://docs.astral.sh/uv/) and [FFmpeg](https://ffmpeg.org/), then clone the repository and copy the key template.
 
 ```sh
 git clone https://github.com/safinsingh/clarity.git
@@ -24,29 +29,14 @@ cd clarity
 cp .env.example .env.local
 ```
 
-Open `.env.local` and add your **ElevenLabs** API key and a key for **OpenAI** or **Anthropic**. If you add both language providers, Claude can take over when OpenAI credits run out. Save the file and start Clarity.
+Set `ELEVENLABS_API_KEY` and either `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` in `.env.local`, then start Clarity.
 
 ```sh
 uv run --frozen python -m clarity
 ```
 
-## Your first listen
+Open [Clarity](http://127.0.0.1:8765/), click **New lecture**, and paste a YouTube link or select a local video. Choose a teaching style and voice, then click **Prepare lecture**.
 
-1. In [Clarity](http://127.0.0.1:8765/), click **New lecture**. Paste a YouTube link or choose **Local file** to try the [40-second satellite lesson](https://github.com/safinsingh/clarity/raw/main/docs/demo/Why%20Satellites%20Stay%20in%20Orbit.mp4).
-2. Pick a **teaching style** and **voice**. The demo uses the **John Wright** style with **Alice**. Click **Preview** to hear the voice, then **Prepare lecture**.
-3. Press play. Green marks show where Clarity steps in. Want the lecturer’s exact words? Click **Hear original** in the transcript. When the replay ends, you’re right back where you left off.
+The video stays on your computer. ElevenLabs receives the full audio even for highlights. OpenAI or Anthropic receives text. [Privacy](TECHNOLOGY.md#what-leaves-my-computer) · [Costs](TECHNOLOGY.md#what-does-it-cost) · [Troubleshooting](TECHNOLOGY.md#setup-and-troubleshooting)
 
-![Clarity playing the satellite lesson at 0:06. The green passage on the timeline matches the new wording in the transcript, with buttons to hear the original or compare versions.](docs/demo/player.jpg)
-
-<details>
-<summary><strong>Only need help with one passage?</strong></summary>
-
-By default, Clarity looks for complete thoughts between pauses and slide changes. To choose a passage yourself, go to **Preferences → Apply to** and select **Only sections I highlight**. Click **Prepare for highlights**, then drag across the waveform or select transcript lines. Click **Generate Clarification** to hear your selection.
-
-</details>
-
----
-
-Your library stays on your computer. ElevenLabs processes the full audio, and OpenAI or Anthropic processes text. Use recordings you have permission to share. [Privacy](TECHNOLOGY.md#what-leaves-my-computer) · [API costs](TECHNOLOGY.md#what-does-it-cost) · [Troubleshooting](TECHNOLOGY.md#setup-and-troubleshooting)
-
-Open [Developers](http://127.0.0.1:8765/developers) to compare models, estimate costs and apply recommendations. [How the benchmarks work](TECHNOLOGY.md#developers)
+The [Developers page](TECHNOLOGY.md#developers) lets you benchmark models, estimate lecture costs, and choose a model for each task.
